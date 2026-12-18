@@ -183,6 +183,74 @@ a {
   color: var(--gold);
 }
 
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.lang-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.34rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: var(--chalk);
+}
+
+.lang-btn.is-active {
+  background: var(--gold);
+  color: #09090b;
+}
+
+[dir='rtl'] body {
+  font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+}
+
+[dir='rtl'] .nav-links,
+[dir='rtl'] .hero-meta,
+[dir='rtl'] .section-kicker,
+[dir='rtl'] .btn {
+  letter-spacing: 0;
+}
+
+[dir='rtl'] .hero-title {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 720px) {
+  .nav-inner {
+    gap: 0.75rem;
+    padding-inline: 0.85rem 0.5rem;
+  }
+
+  .lang-btn {
+    padding: 0.28rem 0.45rem;
+    font-size: 0.72rem;
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
