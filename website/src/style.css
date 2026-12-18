@@ -26,6 +26,12 @@ html {
   scrollbar-color: var(--gold) var(--obsidian);
 }
 
+/* Hide native pointer on fine-pointer desktops when custom Warrior cursor is active */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
 /* Custom Warriors Gym Scrollbar */
 ::-webkit-scrollbar {
   width: 9px;

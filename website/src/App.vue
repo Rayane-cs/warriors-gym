@@ -11,6 +11,7 @@ import {
 } from './composables/useInteractions.js'
 import ScrollLogo3D from './components/ScrollLogo3D.vue'
 import LogoLoader from './components/LogoLoader.vue'
+import CustomCursor from './components/CustomCursor.vue'
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -494,6 +495,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 </script>
 
 <template>
+  <CustomCursor />
   <LogoLoader @exit-start="pageRevealed = true" />
   <div
     class="scroll-progress"
