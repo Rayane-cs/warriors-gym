@@ -43,14 +43,11 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
   <main id="top" class="page-content">
     <section class="hero">
-      <div class="container">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="container hero-content">
         <div class="hero-grid">
           <div>
-            <span class="hero-eyebrow">
-              <span class="hero-dot" aria-hidden="true"></span>
-              {{ gymInfo.tagline }}
-            </span>
-
             <h1>Forgez votre force à <em>Warriors Gym</em></h1>
 
             <p class="hero-copy">
@@ -91,25 +88,6 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
               <strong>~1 km UHBC</strong>
             </div>
           </aside>
-        </div>
-
-        <div class="stats-strip">
-          <div class="stat-item">
-            <div class="stat-value">08:00 – 23:00</div>
-            <div class="stat-label">Amplitude Samedi à Jeudi</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value">14:00 – 17:00</div>
-            <div class="stat-label">Créneau du Vendredi</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value">{{ gymInfo.rating.score }} / 5</div>
-            <div class="stat-label">{{ gymInfo.rating.reviews }} avis locaux</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-value">02000</div>
-            <div class="stat-label">Ouled Fares, Chlef</div>
-          </div>
         </div>
       </div>
     </section>
