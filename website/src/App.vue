@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { gymInfo } from './data/gymInfo.js'
 import { SUPPORTED_LANGS, translations } from './data/translations.js'
 import ScrollLogo3D from './components/ScrollLogo3D.vue'
+import LogoLoader from './components/LogoLoader.vue'
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -51,8 +52,9 @@ function handleKeydown(e) {
 
 watch(currentLang, applyDocumentLang, { immediate: true })
 
-// Auto-hide floating navbar, scroll progress bar & hero parallax
+// Auto-hide floating navbar, scroll progress bar, hero parallax & loader reveal
 const navHidden = ref(false)
+const pageRevealed = ref(false)
 const scrollProgress = ref(0)
 const heroScrollY = ref(0)
 let lastScrollY = 0
@@ -184,6 +186,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 </script>
 
 <template>
+  <LogoLoader @exit-start="pageRevealed = true" />
   <div
     class="scroll-progress"
     :style="{ transform: `scaleX(${scrollProgress})` }"
@@ -191,7 +194,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
   ></div>
   <ScrollLogo3D />
 
-  <header class="nav" :class="{ 'nav-hidden': navHidden }">
+  <header class="nav" :class="{ 'nav-hidden': navHidden, 'page-pending': !pageRevealed, 'page-revealed': pageRevealed }">
     <div class="container nav-inner">
       <a href="#top" class="brand" :aria-label="t.brandAria">
         <div class="brand-mark">
@@ -280,7 +283,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
     </div>
   </header>
 
-  <main id="top" class="page-content">
+  <main id="top" class="page-content" :class="{ 'page-pending': !pageRevealed, 'page-revealed': pageRevealed }">
     <section class="hero">
       <div
         class="hero-bg"
