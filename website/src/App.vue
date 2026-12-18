@@ -286,7 +286,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
         class="hero-bg"
         aria-hidden="true"
         :style="{
-          transform: `translate3d(0, ${heroScrollY * 0.14}px, 0)`,
+          transform: `translate3d(0, ${heroScrollY * 0.14}px, 0) scale(${1 + heroScrollY * 0.00022})`,
           filter: `brightness(${Math.max(0.42, 1.06 - heroScrollY * 0.00075)}) contrast(1.06) saturate(1.12)`
         }"
       >
