@@ -675,22 +675,54 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
           <div class="hero-actions">
             <a
-              class="btn btn-primary hero-btn btn-magnetic btn-expand"
+              class="btn hero-btn hero-btn-discover hero-btn-swap btn-magnetic"
               href="#apropos"
+              :aria-label="t.hero.discover"
               @mousemove="onMagneticMove"
               @mouseleave="onMagneticLeave"
             >
-              <span>{{ t.hero.discover }}</span>
-              <span class="btn-expand-arrow" aria-hidden="true">→</span>
+              <span class="btn-swap-label">{{ t.hero.discover }}</span>
+              <span class="btn-swap-icon" aria-hidden="true">
+                <svg
+                  class="hero-btn-icon hero-icon-loupe"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.8-3.8" />
+                </svg>
+              </span>
             </a>
             <a
-              class="btn btn-secondary hero-btn btn-magnetic btn-expand"
+              class="btn hero-btn hero-btn-location hero-btn-swap btn-magnetic"
               href="#localisation"
+              :aria-label="t.hero.location"
               @mousemove="onMagneticMove"
               @mouseleave="onMagneticLeave"
             >
-              <span>{{ t.hero.location }}</span>
-              <span class="btn-expand-arrow" aria-hidden="true">→</span>
+              <span class="btn-swap-label">{{ t.hero.location }}</span>
+              <span class="btn-swap-icon" aria-hidden="true">
+                <svg
+                  class="hero-btn-icon hero-icon-gps"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+                  <circle cx="12" cy="10" r="2.6" />
+                </svg>
+              </span>
             </a>
           </div>
         </div>
