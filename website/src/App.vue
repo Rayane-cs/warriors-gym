@@ -72,49 +72,23 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
     <section class="hero">
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="container hero-content">
-        <div class="hero-grid">
-          <div>
-            <h1>Forgez votre force à <em>Warriors Gym</em></h1>
 
-            <p class="hero-copy">
-              {{ gymInfo.category }} à Ouled Fares ({{ gymInfo.landmark }}).
-              Une atmosphère brute, disciplinée et des horaires étendus pour vous
-              entraîner sans compromis.
-            </p>
+      <div class="hero-center">
+        <p class="hero-meta">
+          <strong>{{ gymInfo.rating.score }}</strong><span>/5</span>
+          <span class="hero-meta-sep">·</span>
+          Ouled Fares, Chlef
+        </p>
 
-            <div class="hero-actions">
-              <a class="btn btn-primary" :href="gymInfo.phoneHref">
-                {{ gymInfo.phoneDisplay }}
-              </a>
-              <a class="btn btn-secondary" href="#localisation">
-                Voir sur la carte
-              </a>
-            </div>
-          </div>
+        <h1 class="hero-title">FORGEZ VOTRE FORCE</h1>
 
-          <aside class="hero-panel" aria-label="Résumé rapide">
-            <div class="hero-panel-label">Note Locale</div>
-            <div class="hero-panel-rating">
-              {{ gymInfo.rating.score }}<span>/5</span>
-            </div>
-            <p class="hero-panel-meta">
-              Basé sur {{ gymInfo.rating.reviews }} avis locaux vérifiés publiquement
-            </p>
-            <div class="hero-panel-divider"></div>
-            <div class="hero-panel-row">
-              <span>Sam – Jeu</span>
-              <strong>08:00 – 23:00</strong>
-            </div>
-            <div class="hero-panel-row">
-              <span>Vendredi</span>
-              <strong>14:00 – 17:00</strong>
-            </div>
-            <div class="hero-panel-row">
-              <span>Repère</span>
-              <strong>~1 km UHBC</strong>
-            </div>
-          </aside>
+        <div class="hero-actions">
+          <a class="btn btn-primary hero-call-btn" :href="gymInfo.phoneHref">
+            {{ gymInfo.phoneDisplay }}
+          </a>
+          <a class="hero-text-link" href="#localisation">
+            Localisation <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>
