@@ -25,7 +25,14 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           />
           <span v-else class="brand-mark-fallback">W</span>
         </div>
-        <span class="brand-wordmark">WARRIORS <span>GYM</span></span>
+        <span class="brand-wordmark">
+          <span class="brand-title">WARRIORS</span>
+          <span class="brand-sub">
+            <span class="brand-rule brand-rule-left" aria-hidden="true"></span>
+            GYM
+            <span class="brand-rule brand-rule-right" aria-hidden="true"></span>
+          </span>
+        </span>
       </a>
 
       <nav class="nav-links" aria-label="Navigation principale">

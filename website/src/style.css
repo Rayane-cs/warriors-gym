@@ -10,7 +10,7 @@
   --chalk: #f4f4f5;
   --muted: #a1a1aa;
   --radius: 12px;
-  --font-display: 'Barlow Condensed', sans-serif;
+  --font-display: 'Bebas Neue', 'Barlow Condensed', sans-serif;
   --font-accent: 'Oswald', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 }
@@ -101,13 +101,46 @@ a {
 }
 
 .brand-wordmark {
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
 }
 
-.brand-wordmark span {
+.brand-title {
+  font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+  font-size: 1.72rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--chalk);
+}
+
+.brand-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
   color: var(--gold);
+  margin-top: 0.14rem;
+}
+
+.brand-rule {
+  flex: 1;
+  height: 1.5px;
+  min-width: 14px;
+}
+
+.brand-rule-left {
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.brand-rule-right {
+  background: linear-gradient(90deg, var(--gold), transparent);
 }
 
 .nav-links {
