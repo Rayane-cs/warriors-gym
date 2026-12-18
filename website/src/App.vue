@@ -51,9 +51,74 @@ function handleKeydown(e) {
 
 watch(currentLang, applyDocumentLang, { immediate: true })
 
-// Auto-hide floating navbar when scrolling down
+// Auto-hide floating navbar, scroll progress bar & hero parallax
 const navHidden = ref(false)
+const scrollProgress = ref(0)
+const heroScrollY = ref(0)
 let lastScrollY = 0
+let revealObserver = null
+let scrollAnimId = null
+
+function cancelScrollAnim() {
+  if (scrollAnimId !== null) {
+    cancelAnimationFrame(scrollAnimId)
+    scrollAnimId = null
+  }
+}
+
+function easeInOutBackSoft(t) {
+  const c1 = 1.12
+  const c2 = c1 * 1.525
+  return t < 0.5
+    ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+    : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2
+}
+
+function smoothScrollTo(targetY) {
+  cancelScrollAnim()
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  const clampedTarget = Math.min(maxScroll, Math.max(0, targetY))
+  const startY = window.scrollY || document.documentElement.scrollTop || 0
+  const distance = clampedTarget - startY
+  if (Math.abs(distance) < 2) return
+
+  const duration = Math.min(1250, Math.max(760, Math.abs(distance) * 0.68))
+  const startTime = performance.now()
+
+  function step(now) {
+    const elapsed = now - startTime
+    const progress = Math.min(1, elapsed / duration)
+    const eased = easeInOutBackSoft(progress)
+    const nextY = startY + distance * eased
+    window.scrollTo(0, nextY)
+    if (progress < 1) {
+      scrollAnimId = requestAnimationFrame(step)
+    } else {
+      window.scrollTo(0, clampedTarget)
+      scrollAnimId = null
+    }
+  }
+
+  scrollAnimId = requestAnimationFrame(step)
+}
+
+function handleAnchorClick(e) {
+  const link = e.target.closest('a[href^="#"]')
+  if (!link) return
+  const hash = link.getAttribute('href')
+  if (!hash || hash === '#') return
+  const target = document.querySelector(hash)
+  if (!target) return
+
+  e.preventDefault()
+  e.stopPropagation()
+  const offset = hash === '#top' ? 0 : 20
+  const targetY = hash === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset
+  smoothScrollTo(targetY)
+  if (window.history?.replaceState) {
+    window.history.replaceState(null, '', hash)
+  }
+}
 
 function handleNavScroll() {
   const currentY = window.scrollY || 0
@@ -65,26 +130,65 @@ function handleNavScroll() {
     navHidden.value = false
   }
   lastScrollY = currentY
+
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight
+  scrollProgress.value = docHeight > 0 ? Math.min(1, Math.max(0, currentY / docHeight)) : 0
+  heroScrollY.value = Math.min(currentY, window.innerHeight)
+}
+
+function setupScrollReveals() {
+  const targets = document.querySelectorAll('.reveal')
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'))
+    return
+  }
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          revealObserver.unobserve(entry.target)
+        }
+      }
+    },
+    { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+  )
+  targets.forEach((el) => revealObserver.observe(el))
 }
 
 onMounted(() => {
   applyDocumentLang(currentLang.value)
   lastScrollY = window.scrollY || 0
+  handleNavScroll()
+  setupScrollReveals()
   window.addEventListener('scroll', handleNavScroll, { passive: true })
+  window.addEventListener('wheel', cancelScrollAnim, { passive: true })
+  window.addEventListener('touchstart', cancelScrollAnim, { passive: true })
+  document.addEventListener('click', handleAnchorClick, true)
   document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
+  cancelScrollAnim()
   window.removeEventListener('scroll', handleNavScroll)
+  window.removeEventListener('wheel', cancelScrollAnim)
+  window.removeEventListener('touchstart', cancelScrollAnim)
+  document.removeEventListener('click', handleAnchorClick, true)
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
+  if (revealObserver) revealObserver.disconnect()
 })
 
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
 </script>
 
 <template>
+  <div
+    class="scroll-progress"
+    :style="{ transform: `scaleX(${scrollProgress})` }"
+    aria-hidden="true"
+  ></div>
   <ScrollLogo3D />
 
   <header class="nav" :class="{ 'nav-hidden': navHidden }">
@@ -95,6 +199,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
             v-if="logoLoaded"
             :src="logoSrc"
             alt="Warriors Logo"
+            decoding="async"
             @error="logoLoaded = false"
           />
           <span v-else class="brand-mark-fallback">W</span>
@@ -184,16 +289,28 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
         class="hero-silhouette hero-silhouette-left"
         src="/images/hero-silhouette-left.png"
         alt=""
+        loading="lazy"
+        decoding="async"
+        :style="{ transform: `translate3d(${heroScrollY * -0.06}px, ${heroScrollY * 0.08}px, 0)` }"
         aria-hidden="true"
       />
       <img
         class="hero-silhouette hero-silhouette-right"
         src="/images/hero-silhouette-right.png?v=2"
         alt=""
+        loading="lazy"
+        decoding="async"
+        :style="{ transform: `translate3d(${heroScrollY * 0.06}px, ${heroScrollY * 0.08}px, 0)` }"
         aria-hidden="true"
       />
 
-      <div class="hero-center">
+      <div
+        class="hero-center"
+        :style="{
+          transform: `translate3d(0, ${heroScrollY * 0.18}px, 0)`,
+          opacity: Math.max(0, 1 - heroScrollY / 620)
+        }"
+      >
         <p class="hero-meta">
           {{ t.hero.locationTag }}
         </p>
@@ -223,17 +340,20 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section id="apropos" class="section section-alt">
       <div class="container">
-        <div class="section-kicker">{{ t.about.kicker }}</div>
-        <h2 class="section-title">{{ t.about.title }}</h2>
-        <p class="section-sub">
-          {{ t.about.subBefore }}<code>src/data/gymInfo.js</code>{{ t.about.subAfter }}
-        </p>
+        <div class="reveal">
+          <div class="section-kicker">{{ t.about.kicker }}</div>
+          <h2 class="section-title">{{ t.about.title }}</h2>
+          <p class="section-sub">
+            {{ t.about.subBefore }}<code>src/data/gymInfo.js</code>{{ t.about.subAfter }}
+          </p>
+        </div>
 
         <div class="grid-3">
           <article
-            v-for="pillar in t.about.pillars"
+            v-for="(pillar, i) in t.about.pillars"
             :key="pillar.index"
-            class="card pillar-card"
+            class="card pillar-card reveal"
+            :style="{ transitionDelay: `${i * 90}ms` }"
           >
             <div class="pillar-num">{{ pillar.index }}</div>
             <h3>{{ pillar.title }}</h3>
@@ -245,13 +365,15 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section id="horaires" class="section">
       <div class="container">
-        <div class="section-kicker">{{ t.hours.kicker }}</div>
-        <h2 class="section-title">{{ t.hours.title }}</h2>
-        <p class="section-sub">
-          {{ t.hours.sub }}
-        </p>
+        <div class="reveal">
+          <div class="section-kicker">{{ t.hours.kicker }}</div>
+          <h2 class="section-title">{{ t.hours.title }}</h2>
+          <p class="section-sub">
+            {{ t.hours.sub }}
+          </p>
+        </div>
 
-        <div class="card">
+        <div class="card reveal">
           <ul class="hours-list">
             <li
               v-for="entry in t.hours.items"
@@ -269,18 +391,21 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section id="tarifs" class="section section-alt">
       <div class="container">
-        <div class="section-kicker">{{ t.pricing.kicker }}</div>
-        <h2 class="section-title">{{ t.pricing.title }}</h2>
-        <p class="section-sub">
-          {{ t.pricing.sub }}
-        </p>
+        <div class="reveal">
+          <div class="section-kicker">{{ t.pricing.kicker }}</div>
+          <h2 class="section-title">{{ t.pricing.title }}</h2>
+          <p class="section-sub">
+            {{ t.pricing.sub }}
+          </p>
+        </div>
 
         <div class="grid-3">
           <article
-            v-for="plan in t.pricing.plans"
+            v-for="(plan, i) in t.pricing.plans"
             :key="plan.name"
-            class="card plan-card"
+            class="card plan-card reveal"
             :class="{ featured: plan.featured }"
+            :style="{ transitionDelay: `${i * 90}ms` }"
           >
             <span v-if="plan.featured" class="plan-badge">{{ t.pricing.popularBadge }}</span>
             <div>
@@ -296,10 +421,12 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section id="localisation" class="section">
       <div class="container">
-        <div class="section-kicker">{{ t.location.kicker }}</div>
-        <h2 class="section-title">{{ t.location.title }}</h2>
+        <div class="reveal">
+          <div class="section-kicker">{{ t.location.kicker }}</div>
+          <h2 class="section-title">{{ t.location.title }}</h2>
+        </div>
 
-        <div class="card">
+        <div class="card reveal">
           <div class="location-meta">
             <div>
               <p style="font-weight: 600">{{ t.location.address }}</p>
@@ -324,7 +451,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section class="section" style="padding-top: 0">
       <div class="container">
-        <div class="cta-banner">
+        <div class="cta-banner reveal">
           <div>
             <h2>{{ t.cta.title }}</h2>
             <p>{{ t.cta.description }}</p>
