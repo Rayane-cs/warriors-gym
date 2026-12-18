@@ -22,7 +22,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--gold) var(--obsidian);
 }
@@ -76,6 +75,45 @@ a {
 .container {
   width: min(1160px, calc(100% - 2.5rem));
   margin-inline: auto;
+}
+
+/* Top gold scroll progress bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), #ffe066);
+  transform-origin: 0 50%;
+  z-index: 60;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(255, 204, 3, 0.55);
+}
+
+[dir='rtl'] .scroll-progress {
+  transform-origin: 100% 50%;
+}
+
+/* Smooth scroll-reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Floating blurred pill auto-hide header with subtle drop bounce */
