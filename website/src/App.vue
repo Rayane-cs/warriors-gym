@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { gymInfo } from './data/gymInfo.js'
 import ScrollLogo3D from './components/ScrollLogo3D.vue'
 
@@ -7,31 +7,51 @@ import ScrollLogo3D from './components/ScrollLogo3D.vue'
 const logoLoaded = ref(true)
 const logoSrc = '/images/warriors-logo-transparent.png'
 
+// Auto-hide floating navbar when scrolling down
+const navHidden = ref(false)
+let lastScrollY = 0
+
+function handleNavScroll() {
+  const currentY = window.scrollY || 0
+  if (currentY <= 80) {
+    navHidden.value = false
+  } else if (currentY > lastScrollY + 6) {
+    navHidden.value = true
+  } else if (currentY < lastScrollY - 6) {
+    navHidden.value = false
+  }
+  lastScrollY = currentY
+}
+
+onMounted(() => {
+  lastScrollY = window.scrollY || 0
+  window.addEventListener('scroll', handleNavScroll, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleNavScroll)
+})
+
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
 </script>
 
 <template>
   <ScrollLogo3D />
 
-  <header class="nav">
+  <header class="nav" :class="{ 'nav-hidden': navHidden }">
     <div class="container nav-inner">
-      <a href="#top" class="brand" aria-label="Warriors Gym Accueil">
+      <a href="#top" class="brand" aria-label="Warriors Accueil">
         <div class="brand-mark">
           <img
             v-if="logoLoaded"
             :src="logoSrc"
-            alt="Warriors Gym Logo"
+            alt="Warriors Logo"
             @error="logoLoaded = false"
           />
           <span v-else class="brand-mark-fallback">W</span>
         </div>
         <span class="brand-wordmark">
           <span class="brand-title">WARRIORS</span>
-          <span class="brand-sub">
-            <span class="brand-rule brand-rule-left" aria-hidden="true"></span>
-            GYM
-            <span class="brand-rule brand-rule-right" aria-hidden="true"></span>
-          </span>
         </span>
       </a>
 
