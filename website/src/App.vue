@@ -15,6 +15,11 @@ const initialLang = SUPPORTED_LANGS.some((l) => l.code === savedLang) ? savedLan
 const currentLang = ref(initialLang)
 
 const t = computed(() => translations[currentLang.value] || translations.en)
+const langMenuOpen = ref(false)
+const langMenuRef = ref(null)
+const currentLangMeta = computed(
+  () => SUPPORTED_LANGS.find((l) => l.code === currentLang.value) || SUPPORTED_LANGS[0]
+)
 
 function applyDocumentLang(code) {
   if (typeof document === 'undefined') return
@@ -23,14 +28,25 @@ function applyDocumentLang(code) {
   document.documentElement.dir = meta.dir
 }
 
-function setLang(code) {
+function selectLang(code) {
   if (!SUPPORTED_LANGS.some((l) => l.code === code)) return
   currentLang.value = code
+  langMenuOpen.value = false
   try {
     window.localStorage.setItem(STORAGE_KEY, code)
   } catch {
     // ignore storage errors
   }
+}
+
+function handleClickOutside(e) {
+  if (langMenuRef.value && !langMenuRef.value.contains(e.target)) {
+    langMenuOpen.value = false
+  }
+}
+
+function handleKeydown(e) {
+  if (e.key === 'Escape') langMenuOpen.value = false
 }
 
 watch(currentLang, applyDocumentLang, { immediate: true })
@@ -55,10 +71,14 @@ onMounted(() => {
   applyDocumentLang(currentLang.value)
   lastScrollY = window.scrollY || 0
   window.addEventListener('scroll', handleNavScroll, { passive: true })
+  document.addEventListener('click', handleClickOutside)
+  document.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', handleNavScroll)
+  document.removeEventListener('click', handleClickOutside)
+  document.removeEventListener('keydown', handleKeydown)
 })
 
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
@@ -91,20 +111,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
         <a href="#localisation">{{ t.nav.location }}</a>
       </nav>
 
-      <div class="nav-actions">
-        <div class="lang-switcher" role="group" :aria-label="t.langAria">
-          <button
-            v-for="lang in SUPPORTED_LANGS"
-            :key="lang.code"
-            type="button"
-            class="lang-btn"
-            :class="{ 'is-active': currentLang === lang.code }"
-            @click="setLang(lang.code)"
-          >
-            {{ lang.label }}
-          </button>
-        </div>
-
+      <div class="nav-right">
         <a class="btn btn-primary" :href="gymInfo.phoneHref">
           <svg
             width="16"
@@ -121,6 +128,49 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           </svg>
           {{ t.nav.call }}
         </a>
+
+        <div ref="langMenuRef" class="lang-dropdown">
+          <button
+            type="button"
+            class="btn lang-trigger"
+            :class="{ 'is-open': langMenuOpen }"
+            :aria-label="t.langAria"
+            :aria-expanded="langMenuOpen"
+            aria-haspopup="listbox"
+            @click="langMenuOpen = !langMenuOpen"
+          >
+            <span>{{ currentLangMeta.label }}</span>
+            <svg
+              class="lang-chevron"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div v-if="langMenuOpen" class="lang-menu" role="listbox" :aria-label="t.langAria">
+            <button
+              v-for="lang in SUPPORTED_LANGS"
+              :key="lang.code"
+              type="button"
+              class="lang-option"
+              :class="{ 'is-active': currentLang === lang.code }"
+              role="option"
+              :aria-selected="currentLang === lang.code"
+              @click="selectLang(lang.code)"
+            >
+              {{ lang.label }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -145,8 +195,6 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
       <div class="hero-center">
         <p class="hero-meta">
-          <strong>{{ gymInfo.rating.score }}</strong><span>/5</span>
-          <span class="hero-meta-sep">·</span>
           {{ t.hero.locationTag }}
         </p>
 
