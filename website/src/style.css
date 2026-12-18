@@ -77,14 +77,12 @@ a {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  border: 1px solid var(--gold-line);
-  background: var(--obsidian);
-  overflow: hidden;
+  background: transparent;
+  border: none;
   flex-shrink: 0;
 }
 
@@ -92,6 +90,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 204, 3, 0.25));
 }
 
 .brand-mark-fallback {

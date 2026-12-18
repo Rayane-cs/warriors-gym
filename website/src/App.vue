@@ -3,9 +3,9 @@ import { ref } from 'vue'
 import { gymInfo } from './data/gymInfo.js'
 import ScrollLogo3D from './components/ScrollLogo3D.vue'
 
-// Exact unmodified Warriors Gym logo saved in website/public/images/warriors-logo.png
+// Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
-const logoSrc = '/images/warriors-logo.png'
+const logoSrc = '/images/warriors-logo-transparent.png'
 
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
 </script>
