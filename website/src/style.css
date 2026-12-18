@@ -1043,3 +1043,441 @@ a {
     padding: 1.75rem;
   }
 }
+
+/* =====================================================================
+   Interactive Micro-Interactions Suite
+   (button press, tab indicator, counters, expanding cards, magnetic,
+    spotlight, icon morphing, expanding buttons, slide direction,
+    animated sorting FLIP, drag & drop, animated undo toast)
+   ===================================================================== */
+
+/* 1. Button press tactile feedback */
+.btn,
+.sort-pill,
+.undo-btn,
+.lang-trigger,
+.lang-option {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.btn:active,
+.sort-pill:active,
+.undo-btn:active,
+.lang-trigger:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.94);
+  transition-duration: 0.08s;
+}
+
+/* 2. Sliding tab indicator inside navbar */
+.nav-links {
+  position: relative;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  position: relative;
+  z-index: 1;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+}
+
+.nav-links a.is-active {
+  color: var(--gold);
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: rgba(255, 204, 3, 0.14);
+  border: 1px solid rgba(255, 204, 3, 0.38);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.5, 1), width 0.36s cubic-bezier(0.34, 1.4, 0.5, 1), opacity 0.2s ease;
+}
+
+/* 3. Magnetic buttons (interruptible transform via CSS custom props) */
+.btn-magnetic {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  will-change: transform;
+}
+
+.btn-magnetic.is-magnetic {
+  transition: transform 0.12s ease-out, background 0.18s ease, box-shadow 0.2s ease;
+}
+
+/* 4. Expanding buttons with sliding trailing arrow */
+.btn-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.btn-expand-arrow {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-expand:hover .btn-expand-arrow,
+.btn-expand:focus-visible .btn-expand-arrow {
+  max-width: 1.4rem;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+[dir='rtl'] .btn-expand-arrow {
+  transform: translateX(6px) scaleX(-1);
+}
+
+[dir='rtl'] .btn-expand:hover .btn-expand-arrow,
+[dir='rtl'] .btn-expand:focus-visible .btn-expand-arrow {
+  transform: translateX(0) scaleX(-1);
+}
+
+/* 5. Icon morphing */
+.icon-morph-phone {
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn:hover .icon-morph-phone {
+  transform: rotate(-14deg) scale(1.1);
+}
+
+.icon-morph-plus {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.icon-morph-plus span {
+  position: absolute;
+  width: 10px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: var(--gold);
+  transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.5, 1), opacity 0.2s ease;
+}
+
+.icon-morph-plus span:last-child {
+  transform: rotate(90deg);
+}
+
+.icon-morph-plus.is-open {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.icon-morph-plus.is-open span:first-child {
+  transform: rotate(180deg);
+}
+
+.icon-morph-plus.is-open span:last-child {
+  transform: rotate(180deg);
+  opacity: 0;
+}
+
+/* 6. Mouse spotlight inside cards and CTA banner */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-opacity: 0;
+}
+
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  background: radial-gradient(
+    280px circle at var(--spot-x) var(--spot-y),
+    rgba(255, 204, 3, 0.13),
+    transparent 68%
+  );
+  transition: opacity 0.28s ease;
+  z-index: 0;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 7. Counters strip adjustment */
+.stats-counters {
+  margin-top: 0;
+  margin-bottom: 1.75rem;
+}
+
+.stats-counters .stat-value span {
+  font-size: 1.05rem;
+  color: rgba(244, 244, 245, 0.72);
+  margin-inline-start: 0.15rem;
+}
+
+/* 8. Expanding cards & drag handles */
+.expandable-card {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease;
+}
+
+.expandable-card:hover {
+  border-color: rgba(255, 204, 3, 0.42);
+  transform: translateY(-2px);
+}
+
+.expandable-card.is-expanded {
+  border-color: var(--gold-line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.expand-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expand-panel-inner {
+  overflow: hidden;
+}
+
+.expand-detail {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed rgba(255, 204, 3, 0.28);
+  font-size: 0.88rem;
+  color: rgba(244, 244, 245, 0.85);
+}
+
+/* 9. Drag and drop reordering visual cues */
+.drag-hint-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.65rem;
+}
+
+.drag-hint-label {
+  font-family: var(--font-accent);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(161, 161, 170, 0.75);
+}
+
+.drag-grip {
+  font-size: 0.95rem;
+  color: rgba(161, 161, 170, 0.5);
+  cursor: grab;
+  line-height: 1;
+  transition: color 0.18s ease;
+}
+
+.expandable-card:hover .drag-grip {
+  color: var(--gold);
+}
+
+.pillar-card.is-dragging {
+  opacity: 0.48;
+  transform: scale(0.97);
+  cursor: grabbing;
+}
+
+.pillar-card.is-drag-over {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 16px 36px rgba(255, 204, 3, 0.16);
+}
+
+/* 10. Animated sorting pills & FLIP TransitionGroup */
+.section-header-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.sort-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--iron-elevated);
+  border: 1px solid var(--slate);
+}
+
+.sort-pill {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sort-pill:hover {
+  color: var(--chalk);
+}
+
+.sort-pill.is-active {
+  background: var(--gold);
+  color: var(--obsidian);
+}
+
+.card-flip-move {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 11. Slide direction transitions for language switches */
+.slide-forward-enter-active,
+.slide-forward-leave-active,
+.slide-backward-enter-active,
+.slide-backward-leave-active {
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-forward-enter-from {
+  opacity: 0;
+  transform: translateX(28px);
+}
+.slide-forward-leave-to {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+
+.slide-backward-enter-from {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+.slide-backward-leave-to {
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+/* 12. Language dropdown pop transition */
+.dropdown-pop-enter-active,
+.dropdown-pop-leave-active {
+  transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.34, 1.4, 0.5, 1);
+  transform-origin: top center;
+}
+
+.dropdown-pop-enter-from,
+.dropdown-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+}
+
+/* 13. Animated undo toast with shrinking gold countdown bar */
+.undo-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.85rem 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(14, 14, 18, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 204, 3, 0.34);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.undo-message {
+  font-size: 0.88rem;
+  color: var(--chalk);
+  white-space: nowrap;
+}
+
+.undo-btn {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--gold);
+  color: var(--obsidian);
+  font-family: var(--font-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.undo-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 100%;
+  background: var(--gold);
+  transform-origin: left center;
+  animation: undoCountdown 4.5s linear forwards;
+}
+
+@keyframes undoCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-pop-enter-active,
+.toast-pop-leave-active {
+  transition: opacity 0.25s ease, transform 0.36s cubic-bezier(0.34, 1.48, 0.5, 1);
+}
+
+.toast-pop-enter-from,
+.toast-pop-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 18px) scale(0.92);
+}
