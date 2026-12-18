@@ -116,7 +116,7 @@ a {
   }
 }
 
-/* Floating blurred pill auto-hide header with subtle drop bounce */
+/* Dynamic Island floating pill auto-hide header */
 .nav {
   position: fixed;
   top: 18px;
@@ -130,14 +130,27 @@ a {
   padding-inline: 1rem;
   background: transparent;
   pointer-events: none;
-  transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+  transform-origin: top center;
   will-change: transform, opacity;
+  transition: transform 0.52s cubic-bezier(0.34, 1.48, 0.5, 1), opacity 0.34s ease;
 }
 
 .nav.nav-hidden {
-  transform: translateY(calc(-100% - 24px));
+  transform: translateY(-20px) scaleX(0.34) scaleY(0.54);
   opacity: 0;
-  transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+  transition: transform 0.38s cubic-bezier(0.5, 0, 0.75, 0.15), opacity 0.28s ease 0.08s;
+}
+
+.nav.nav-hidden .nav-inner > * {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.14s ease, transform 0.18s ease;
+}
+
+.nav-inner > * {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.28s ease 0.14s, transform 0.38s cubic-bezier(0.34, 1.4, 0.5, 1) 0.08s;
 }
 
 .nav-inner {
@@ -152,11 +165,12 @@ a {
   margin-inline: 0;
   padding: 0 0.7rem 0 1.25rem;
   border-radius: 999px;
-  background: rgba(10, 10, 14, 0.52);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  background: rgba(10, 10, 14, 0.56);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
 }
 
 .nav-inner .btn {
@@ -416,10 +430,10 @@ a {
   transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav.page-revealed {
+.nav.page-revealed:not(.nav-hidden) {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateY(0) scaleX(1) scaleY(1);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.34, 1.48, 0.5, 1);
 }
 
 /* Centered hero with blended gold gym silhouettes & scroll mouse indicator */
