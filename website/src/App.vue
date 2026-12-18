@@ -282,7 +282,16 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
   <main id="top" class="page-content">
     <section class="hero">
-      <div class="hero-bg" aria-hidden="true"></div>
+      <div
+        class="hero-bg"
+        aria-hidden="true"
+        :style="{
+          transform: `translate3d(0, ${heroScrollY * 0.14}px, 0)`,
+          filter: `brightness(${Math.max(0.42, 1.06 - heroScrollY * 0.00075)}) contrast(1.06) saturate(1.12)`
+        }"
+      >
+        <div class="hero-bg-inner"></div>
+      </div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
       <img
