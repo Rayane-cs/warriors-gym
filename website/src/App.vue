@@ -63,6 +63,19 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
       </nav>
 
       <a class="btn btn-primary" :href="gymInfo.phoneHref">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
         Appeler
       </a>
     </div>
@@ -73,6 +86,19 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
+      <img
+        class="hero-silhouette hero-silhouette-left"
+        src="/images/hero-silhouette-left.png"
+        alt=""
+        aria-hidden="true"
+      />
+      <img
+        class="hero-silhouette hero-silhouette-right"
+        src="/images/hero-silhouette-right.png?v=2"
+        alt=""
+        aria-hidden="true"
+      />
+
       <div class="hero-center">
         <p class="hero-meta">
           <strong>{{ gymInfo.rating.score }}</strong><span>/5</span>
@@ -80,17 +106,27 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           Ouled Fares, Chlef
         </p>
 
-        <h1 class="hero-title">FORGEZ VOTRE FORCE</h1>
+        <h1 class="hero-title">WARRIORS GYM</h1>
+
+        <p class="hero-subtitle">
+          Built for strength, discipline, and real results. Train on your schedule with no compromises.
+        </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary hero-call-btn" :href="gymInfo.phoneHref">
-            {{ gymInfo.phoneDisplay }}
+          <a class="btn btn-primary hero-btn" href="#apropos">
+            Discover
           </a>
-          <a class="hero-text-link" href="#localisation">
-            Localisation <span aria-hidden="true">→</span>
+          <a class="btn btn-secondary hero-btn" href="#localisation">
+            Location
           </a>
         </div>
       </div>
+
+      <a class="scroll-cue" href="#apropos" aria-label="Scroll down">
+        <span class="scroll-mouse">
+          <span class="scroll-wheel"></span>
+        </span>
+      </a>
     </section>
 
     <section id="apropos" class="section section-alt">
