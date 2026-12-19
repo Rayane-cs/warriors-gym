@@ -879,15 +879,162 @@ a {
   margin-top: 0.3rem;
 }
 
-/* Sections */
+/* Sections with layered atmospheric obsidian/gold background effects */
 .section {
-  padding: clamp(3rem, 7vw, 4.5rem) 0;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(3rem, 7vw, 4.75rem) 0;
+}
+
+.section > .container {
+  position: relative;
+  z-index: 1;
 }
 
 .section-alt {
-  background: rgba(7, 7, 9, 0.62);
-  border-top: 1px solid var(--slate);
-  border-bottom: 1px solid var(--slate);
+  background: rgba(10, 9, 7, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Shared subtle background pseudo-layers */
+#apropos::before,
+#apropos::after,
+#horaires::before,
+#horaires::after,
+#tarifs::before,
+#tarifs::after,
+#localisation::before,
+#localisation::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* #apropos: top-left drifting gold wash + masked architectural grid */
+#apropos::before {
+  background:
+    radial-gradient(640px 420px at 14% 12%, rgba(255, 204, 3, 0.11), transparent 70%),
+    radial-gradient(520px 360px at 88% 84%, rgba(255, 204, 3, 0.06), transparent 72%);
+  animation: ambientDriftA 18s ease-in-out infinite alternate;
+}
+
+#apropos::after {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 42%, #000 10%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 42%, #000 10%, transparent 82%);
+}
+
+/* #horaires: warm gold + faint Men/Women ambient accents + subtle dot matrix */
+#horaires::before {
+  background:
+    radial-gradient(680px 460px at 12% 18%, rgba(255, 204, 3, 0.095), transparent 68%),
+    radial-gradient(520px 400px at 88% 22%, rgba(94, 179, 255, 0.055), transparent 72%),
+    radial-gradient(460px 340px at 78% 88%, rgba(255, 138, 192, 0.045), transparent 72%);
+  animation: ambientDriftB 20s ease-in-out infinite alternate;
+}
+
+#horaires::after {
+  background-image: radial-gradient(rgba(255, 204, 3, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 68% 65% at 52% 50%, #000 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 65% at 52% 50%, #000 0%, transparent 80%);
+  opacity: 0.65;
+}
+
+/* #tarifs: zenith gold spotlight wash + subtle diagonal carbon weave */
+#tarifs::before {
+  background:
+    radial-gradient(760px 420px at 50% 4%, rgba(255, 204, 3, 0.12), transparent 68%),
+    radial-gradient(480px 300px at 82% 85%, rgba(255, 204, 3, 0.05), transparent 70%);
+  animation: ambientDriftA 22s ease-in-out infinite alternate-reverse;
+}
+
+#tarifs::after {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 18px
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+/* #localisation: warm beacon glow + subtle concentric radar rings */
+#localisation::before {
+  background:
+    radial-gradient(620px 380px at 50% 58%, rgba(255, 204, 3, 0.09), transparent 70%);
+}
+
+#localisation::after {
+  inset: auto;
+  left: 50%;
+  top: 56%;
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0px,
+    transparent 88px,
+    rgba(255, 204, 3, 0.075) 89px,
+    transparent 90px
+  );
+  mask-image: radial-gradient(circle at center, #000 10%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 10%, transparent 72%);
+  animation: radarBreathe 9s ease-in-out infinite;
+}
+
+@keyframes ambientDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(18px, -12px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-16px, 14px, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes radarBreathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #apropos::before,
+  #horaires::before,
+  #tarifs::before,
+  #localisation::after {
+    animation: none !important;
+  }
 }
 
 .section-kicker {
