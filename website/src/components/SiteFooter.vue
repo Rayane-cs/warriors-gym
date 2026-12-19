@@ -107,15 +107,15 @@ defineProps({
   background: #0a0a0c;
   border-top: 1px solid var(--slate);
   overflow: hidden;
-  padding: 5.5rem 0 4.5rem;
+  padding: 4rem 0 calc(3.25rem + env(safe-area-inset-bottom));
 }
 
 .spylt-footer-glow {
   position: absolute;
   left: 50%;
-  top: -180px;
-  width: 680px;
-  height: 360px;
+  top: -11rem;
+  width: min(42.5rem, 120vw);
+  aspect-ratio: 17 / 9;
   transform: translateX(-50%);
   background: radial-gradient(circle, rgba(255, 204, 3, 0.14) 0%, transparent 68%);
   pointer-events: none;
@@ -134,7 +134,7 @@ defineProps({
 .spylt-hashtag span {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: clamp(3.6rem, 11.5vw, 9.6rem);
+  font-size: clamp(3.2rem, 11.5vw, 9.6rem);
   font-weight: 400;
   line-height: 0.88;
   letter-spacing: 0.03em;
@@ -153,12 +153,12 @@ defineProps({
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: clamp(0.65rem, 2.4vw, 1rem);
 }
 
 .social-circle {
-  width: 58px;
-  height: 58px;
+  width: clamp(46px, 12vw, 58px);
+  height: clamp(46px, 12vw, 58px);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -178,14 +178,9 @@ defineProps({
   transform: scale(0.92);
 }
 
-@media (max-width: 600px) {
+@media (min-width: 37.5em) {
   .spylt-footer {
-    padding: 4rem 0 3.25rem;
-  }
-
-  .social-circle {
-    width: 50px;
-    height: 50px;
+    padding: 5.5rem 0 calc(4.5rem + env(safe-area-inset-bottom));
   }
 }
 </style>

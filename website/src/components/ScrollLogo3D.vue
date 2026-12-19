@@ -217,12 +217,12 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.24;
 }
 
-@media (max-width: 860px) {
+@media (min-width: 54em) {
   .logo-3d-stage {
-    opacity: 0.24;
+    opacity: 0.42;
   }
 }
 </style>

@@ -159,8 +159,6 @@ onBeforeUnmount(() => {
           <svg
             class="spin-circle-text"
             viewBox="0 0 200 200"
-            width="180"
-            height="180"
             aria-hidden="true"
           >
             <defs>
@@ -237,7 +235,8 @@ onBeforeUnmount(() => {
 .video-pin-section {
   position: relative;
   z-index: 2;
-  min-height: 155vh;
+  min-height: 120vh;
+  min-height: 120svh;
   background: var(--obsidian);
   border-bottom: 1px solid var(--slate);
 }
@@ -264,11 +263,10 @@ onBeforeUnmount(() => {
 }
 
 .video-box {
-  position: relative;
-  width: 100%;
-  height: 100%;
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   will-change: clip-path;
   transition: clip-path 0.08s linear;
@@ -277,6 +275,7 @@ onBeforeUnmount(() => {
 .video-media {
   width: 100%;
   height: 100%;
+  max-width: 100%;
   object-fit: cover;
   transform-origin: center center;
   will-change: transform;
@@ -296,8 +295,8 @@ onBeforeUnmount(() => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 180px;
-  height: 180px;
+  width: clamp(140px, 38vw, 180px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   z-index: 4;
@@ -307,6 +306,8 @@ onBeforeUnmount(() => {
 .spin-circle-text {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   font-family: var(--font-accent);
   animation: circleTextSpin 14s linear infinite;
   pointer-events: none;
@@ -322,8 +323,8 @@ onBeforeUnmount(() => {
 }
 
 .play-btn {
-  width: 78px;
-  height: 78px;
+  width: clamp(62px, 16vw, 78px);
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 204, 3, 0.65);
   background: rgba(12, 12, 16, 0.62);
@@ -350,9 +351,10 @@ onBeforeUnmount(() => {
 
 .video-pending-pill {
   position: absolute;
-  bottom: 24px;
+  bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
   z-index: 4;
   display: inline-flex;
   align-items: center;
@@ -372,6 +374,7 @@ onBeforeUnmount(() => {
 .pending-dot {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--gold);
 }
@@ -383,17 +386,21 @@ onBeforeUnmount(() => {
   z-index: 160;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
+  padding:
+    calc(env(safe-area-inset-top) + 1rem)
+    calc(env(safe-area-inset-right) + 1rem)
+    calc(env(safe-area-inset-bottom) + 1rem)
+    calc(env(safe-area-inset-left) + 1rem);
   background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(12px);
 }
 
 .video-modal-close {
   position: fixed;
-  top: 22px;
-  right: 26px;
-  width: 48px;
-  height: 48px;
+  top: max(1rem, calc(env(safe-area-inset-top) + 0.5rem));
+  right: max(1rem, calc(env(safe-area-inset-right) + 0.5rem));
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(18, 18, 22, 0.8);
@@ -424,8 +431,9 @@ onBeforeUnmount(() => {
 .video-modal-frame video,
 .video-modal-placeholder img {
   width: 100%;
+  max-width: 100%;
   display: block;
-  max-height: 78vh;
+  max-height: 78svh;
   object-fit: cover;
 }
 
@@ -451,24 +459,21 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-@media (max-width: 640px) {
+@media (min-width: 40em) {
   .video-pin-section {
-    min-height: 120vh;
+    min-height: 155vh;
+    min-height: 155svh;
   }
 
-  .abs-center-play {
-    width: 150px;
-    height: 150px;
+  .video-modal {
+    padding: 1.5rem;
   }
 
-  .spin-circle-text {
-    width: 150px;
-    height: 150px;
-  }
-
-  .play-btn {
-    width: 66px;
-    height: 66px;
+  .video-modal-close {
+    top: max(1.375rem, env(safe-area-inset-top));
+    right: max(1.625rem, env(safe-area-inset-right));
+    width: 48px;
+    height: 48px;
   }
 }
 </style>
