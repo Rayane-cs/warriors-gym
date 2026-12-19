@@ -305,6 +305,11 @@ const mapLoadHint = computed(() => {
   if (currentLang.value === 'ar') return 'اضغط لعرض خرائط Google بدون إبطاء تحميل الصفحة.'
   return 'Click to load Google Maps without slowing down the initial page load.'
 })
+const openMapsLabel = computed(() => {
+  if (currentLang.value === 'fr') return 'Ouvrir dans Google Maps'
+  if (currentLang.value === 'ar') return 'فتح في خرائط Google'
+  return 'Open in Google Maps'
+})
 
 function performUndo() {
   if (!undoToast.value) return
@@ -570,7 +575,7 @@ onBeforeUnmount(() => {
   if (pricingObserver) pricingObserver.disconnect()
 })
 
-const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
+const mapEmbedUrl = `https://maps.google.com/maps?q=${gymInfo.coordinates.lat},${gymInfo.coordinates.lng}&z=16&output=embed`
 </script>
 
 <template>
@@ -898,6 +903,24 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
             <span class="map-facade-cta btn btn-primary">{{ mapLoadLabel }}</span>
             <span class="map-facade-hint">{{ mapLoadHint }}</span>
           </button>
+
+          <div class="map-actions">
+            <span class="map-address">{{ gymInfo.address }}</span>
+            <a
+              v-if="gymInfo.links?.maps"
+              class="btn btn-outline map-open-btn"
+              :href="gymInfo.links.maps"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{{ openMapsLabel }}</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </section>
