@@ -104,17 +104,17 @@ defineProps({
 .spylt-footer {
   position: relative;
   z-index: 2;
-  background: #0a0a0c;
+  background: var(--obsidian);
   border-top: 1px solid var(--slate);
   overflow: hidden;
-  padding: 4rem 0 calc(3.25rem + env(safe-area-inset-bottom));
+  padding: 3.25rem 0 calc(2.75rem + env(safe-area-inset-bottom));
 }
 
 .spylt-footer-glow {
   position: absolute;
   left: 50%;
-  top: -11rem;
-  width: min(42.5rem, 120vw);
+  top: -4.5rem;
+  width: min(42.5rem, 125vw);
   aspect-ratio: 17 / 9;
   transform: translateX(-50%);
   background: radial-gradient(circle, rgba(255, 204, 3, 0.14) 0%, transparent 68%);
@@ -128,15 +128,17 @@ defineProps({
 
 .spylt-hashtag {
   text-align: center;
-  margin-bottom: 2.25rem;
+  margin-bottom: 1.75rem;
 }
 
 .spylt-hashtag span {
   display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 11.5vw, 9.6rem);
+  font-size: clamp(2.45rem, 12.2vw, 9.6rem);
   font-weight: 400;
-  line-height: 0.88;
+  line-height: 0.92;
   letter-spacing: 0.03em;
   color: var(--chalk);
   text-transform: uppercase;
@@ -150,15 +152,17 @@ defineProps({
 
 .spylt-socials {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: clamp(0.65rem, 2.4vw, 1rem);
+  gap: clamp(0.5rem, 2.5vw, 1rem);
+  width: 100%;
 }
 
 .social-circle {
-  width: clamp(46px, 12vw, 58px);
-  height: clamp(46px, 12vw, 58px);
+  flex: 0 0 auto;
+  width: clamp(42px, 11.5vw, 58px);
+  height: clamp(42px, 11.5vw, 58px);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -181,6 +185,21 @@ defineProps({
 @media (min-width: 37.5em) {
   .spylt-footer {
     padding: 5.5rem 0 calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .spylt-footer-glow {
+    top: -11rem;
+  }
+
+  .spylt-hashtag {
+    margin-bottom: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spylt-hashtag span,
+  .social-circle {
+    transition: none;
   }
 }
 </style>
