@@ -15,12 +15,16 @@ import CustomCursor from './components/CustomCursor.vue'
 // Lazy-load below-the-fold sections off the critical hero path
 const VideoSection = defineAsyncComponent(() => import('./components/VideoSection.vue'))
 const HoursSection = defineAsyncComponent(() => import('./components/HoursSection.vue'))
+const PricingSection = defineAsyncComponent(() => import('./components/PricingSection.vue'))
 const SiteFooter = defineAsyncComponent(() => import('./components/SiteFooter.vue'))
 
-// On-demand mount gate so HoursSection chunk fetches only when scrolled near or clicked
+// On-demand mount gates so below-the-fold chunks fetch only when scrolled near or clicked
 const hoursSectionRef = ref(null)
 const hoursSectionReady = ref(false)
+const pricingSectionRef = ref(null)
+const pricingSectionReady = ref(false)
 let hoursObserver = null
+let pricingObserver = null
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -406,6 +410,7 @@ function handleAnchorClick(e) {
   e.preventDefault()
   e.stopPropagation()
   if (hash === '#horaires') hoursSectionReady.value = true
+  if (hash === '#tarifs') pricingSectionReady.value = true
   const offset = hash === '#top' ? 0 : 20
   const targetY = hash === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset
   smoothScrollTo(targetY)
@@ -510,6 +515,24 @@ onMounted(() => {
     )
     hoursObserver.observe(hoursSectionRef.value)
   }
+  if (window.location.hash === '#tarifs' || !('IntersectionObserver' in window) || !pricingSectionRef.value) {
+    pricingSectionReady.value = true
+  } else {
+    pricingObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            pricingSectionReady.value = true
+            pricingObserver.disconnect()
+            pricingObserver = null
+            break
+          }
+        }
+      },
+      { rootMargin: '260px 0px' }
+    )
+    pricingObserver.observe(pricingSectionRef.value)
+  }
   nextTick(() => updateActiveNavIndicator())
   window.addEventListener('scroll', handleNavScroll, { passive: true })
   window.addEventListener('resize', updateActiveNavIndicator, { passive: true })
@@ -533,6 +556,7 @@ onBeforeUnmount(() => {
   if (revealObserver) revealObserver.disconnect()
   if (statsObserver) statsObserver.disconnect()
   if (hoursObserver) hoursObserver.disconnect()
+  if (pricingObserver) pricingObserver.disconnect()
 })
 
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
@@ -891,71 +915,14 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
       </div>
     </section>
 
-    <section id="tarifs" class="section section-alt">
+    <section id="tarifs" ref="pricingSectionRef" class="section section-alt">
       <div class="container">
-        <div class="section-header-flex reveal">
-          <div>
-            <div class="section-kicker">{{ t.pricing.kicker }}</div>
-            <h2 class="section-title">{{ t.pricing.title }}</h2>
-            <p class="section-sub" style="margin-bottom: 0">
-              {{ t.pricing.sub }}
-            </p>
-          </div>
-
-          <div class="sort-tabs" role="tablist" aria-label="Sort pricing plans">
-            <button
-              v-for="opt in sortOptions"
-              :key="opt.id"
-              type="button"
-              role="tab"
-              class="sort-pill"
-              :class="{ 'is-active': sortMode === opt.id }"
-              :aria-selected="sortMode === opt.id"
-              @click="setSortMode(opt.id)"
-            >
-              {{ opt.label }}
-            </button>
-          </div>
-        </div>
-
-        <TransitionGroup name="card-flip" tag="div" class="grid-3" style="margin-top: 2rem">
-          <article
-            v-for="plan in orderedPlans"
-            :key="plan.origIdx"
-            class="card plan-card spotlight-card expandable-card reveal"
-            :class="{
-              featured: plan.featured,
-              'is-expanded': expandedPlan === plan.origIdx
-            }"
-            @mousemove="updateSpotlight"
-            @mouseleave="clearSpotlight"
-            @click="togglePlan(plan.origIdx)"
-          >
-            <span v-if="plan.featured" class="plan-badge">{{ t.pricing.popularBadge }}</span>
-            <div class="card-top-row">
-              <div>
-                <h3 class="plan-name">{{ plan.name }}</h3>
-                <div class="plan-price">{{ plan.price }}</div>
-                <div class="plan-unit">{{ plan.unit }}</div>
-              </div>
-              <span
-                class="icon-morph-plus"
-                :class="{ 'is-open': expandedPlan === plan.origIdx }"
-                aria-hidden="true"
-              >
-                <span></span>
-                <span></span>
-              </span>
-            </div>
-            <p class="plan-note">{{ plan.note }}</p>
-
-            <div class="expand-panel" :class="{ 'is-open': expandedPlan === plan.origIdx }">
-              <div class="expand-panel-inner">
-                <p class="expand-detail">{{ uiLabels.planDetails[plan.origIdx] }}</p>
-              </div>
-            </div>
-          </article>
-        </TransitionGroup>
+        <PricingSection
+          v-if="pricingSectionReady"
+          :lang="currentLang"
+          :phone-href="gymInfo.phoneHref"
+        />
+        <div v-else class="hours-skeleton" aria-hidden="true"></div>
       </div>
     </section>
 
