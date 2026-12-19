@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" width="1200" height="180" role="img" aria-label="Warriors Gym — Ouled Fares, Chlef">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070604"/>
+      <stop offset="55%" stop-color="#12100d"/>
+      <stop offset="100%" stop-color="#191612"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffcc03" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#ffcc03" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#e6b800" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ffcc03" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffcc03" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070604" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#fffafa" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="180" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="180" rx="16" fill="url(#grid)"/>
+  <rect width="1200" height="180" rx="16" fill="url(#glow)"/>
+
+  <!-- Athletic angled geometric accents -->
+  <polygon points="0,0 165,0 95,180 0,180" fill="#ffcc03" fill-opacity="0.07"/>
+  <polygon points="145,0 165,0 95,180 75,180" fill="#ffcc03" fill-opacity="0.35"/>
+  <polygon points="1105,0 1200,0 1200,180 1035,180" fill="#ffcc03" fill-opacity="0.07"/>
+  <polygon points="1035,0 1055,0 985,180 965,180" fill="#ffcc03" fill-opacity="0.35"/>
+
+  <!-- Subtle outer frame -->
+  <rect x="1" y="1" width="1198" height="178" rx="15" fill="none" stroke="#2b2720" stroke-width="2"/>
+
+  <!-- Top & bottom gold accent lines -->
+  <rect x="260" y="0" width="680" height="3" fill="url(#goldBar)"/>
+  <rect x="260" y="177" width="680" height="3" fill="url(#goldBar)"/>
+
+  <!-- Eyebrow pill -->
+  <rect x="448" y="34" width="304" height="24" rx="12" fill="#ffcc03" fill-opacity="0.12" stroke="#ffcc03" stroke-opacity="0.45" stroke-width="1"/>
+  <circle cx="468" cy="46" r="3.5" fill="#ffcc03"/>
+  <text x="608" y="50" text-anchor="middle" fill="#ffcc03" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4">OULED FARES, CHLEF · ALGERIA</text>
+
+  <!-- Main Title -->
+  <text x="600" y="106" text-anchor="middle" fill="#fffafa" font-family="'Oswald', 'Arial Narrow', Impact, sans-serif" font-size="54" font-weight="700" letter-spacing="6">WARRIORS GYM</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="139" text-anchor="middle" fill="#b5afa2" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="500" letter-spacing="1.6">STRENGTH &amp; CARDIO · MEN &amp; WOMEN SESSIONS · VUE 3 + VITE + VERCEL</text>
+</svg>

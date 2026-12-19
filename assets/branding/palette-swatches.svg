@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 156" width="1120" height="156" role="img" aria-label="Warriors Gym Brand Palette">
+  <rect width="1120" height="156" rx="14" fill="#12100d" stroke="#2b2720" stroke-width="1.5"/>
+
+  <!-- Swatch 1: Warriors Gold -->
+  <g transform="translate(20, 20)">
+    <rect width="112" height="72" rx="10" fill="#ffcc03"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">GOLD</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#ffcc03</text>
+  </g>
+
+  <!-- Swatch 2: Obsidian -->
+  <g transform="translate(142, 20)">
+    <rect width="112" height="72" rx="10" fill="#070604" stroke="#2b2720" stroke-width="1.5"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">OBSIDIAN</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#070604</text>
+  </g>
+
+  <!-- Swatch 3: Iron -->
+  <g transform="translate(264, 20)">
+    <rect width="112" height="72" rx="10" fill="#12100d" stroke="#2b2720" stroke-width="1.5"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">IRON</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#12100d</text>
+  </g>
+
+  <!-- Swatch 4: Elevated -->
+  <g transform="translate(386, 20)">
+    <rect width="112" height="72" rx="10" fill="#191612" stroke="#2b2720" stroke-width="1.5"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">ELEVATED</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#191612</text>
+  </g>
+
+  <!-- Swatch 5: Slate -->
+  <g transform="translate(508, 20)">
+    <rect width="112" height="72" rx="10" fill="#2b2720"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">SLATE</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#2b2720</text>
+  </g>
+
+  <!-- Swatch 6: Snow White -->
+  <g transform="translate(630, 20)">
+    <rect width="112" height="72" rx="10" fill="#fffafa"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">SNOW WHITE</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#fffafa</text>
+  </g>
+
+  <!-- Swatch 7: Muted -->
+  <g transform="translate(752, 20)">
+    <rect width="112" height="72" rx="10" fill="#b5afa2"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">MUTED</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#b5afa2</text>
+  </g>
+
+  <!-- Swatch 8: Men Session -->
+  <g transform="translate(874, 20)">
+    <rect width="112" height="72" rx="10" fill="#5eb3ff"/>
+    <text x="56" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">MEN</text>
+    <text x="56" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#5eb3ff</text>
+  </g>
+
+  <!-- Swatch 9: Women Session -->
+  <g transform="translate(996, 20)">
+    <rect width="104" height="72" rx="10" fill="#ff8ac0"/>
+    <text x="52" y="96" text-anchor="middle" fill="#fffafa" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">WOMEN</text>
+    <text x="52" y="114" text-anchor="middle" fill="#b5afa2" font-family="monospace" font-size="11">#ff8ac0</text>
+  </g>
+</svg>
