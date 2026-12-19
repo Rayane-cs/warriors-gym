@@ -12,8 +12,7 @@ import {
 import LogoLoader from './components/LogoLoader.vue'
 import CustomCursor from './components/CustomCursor.vue'
 
-// Lazy-load heavy 3D engine (Three.js) and below-the-fold sections off the critical hero path
-const ScrollLogo3D = defineAsyncComponent(() => import('./components/ScrollLogo3D.vue'))
+// Lazy-load below-the-fold sections off the critical hero path
 const VideoSection = defineAsyncComponent(() => import('./components/VideoSection.vue'))
 const SiteFooter = defineAsyncComponent(() => import('./components/SiteFooter.vue'))
 
@@ -521,7 +520,6 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
     :style="{ transform: `scaleX(${scrollProgress})` }"
     aria-hidden="true"
   ></div>
-  <ScrollLogo3D />
 
   <header class="nav" :class="{ 'nav-hidden': navHidden, 'page-pending': !pageRevealed, 'page-revealed': pageRevealed }">
     <div class="container nav-inner">
