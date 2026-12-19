@@ -951,41 +951,38 @@ a {
   font-size: 0.95rem;
 }
 
-/* Hours */
-.hours-list {
-  list-style: none;
-  display: grid;
-  gap: 0.65rem;
+/* Hours section lazy-load placeholder (real UI lives in async HoursSection.vue) */
+.hours-section-host {
+  position: relative;
 }
 
-.hours-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  background: var(--iron-elevated);
-  border: 1px solid transparent;
-  font-size: 0.95rem;
+.hours-skeleton {
+  min-height: 440px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: linear-gradient(
+    110deg,
+    rgba(18, 16, 13, 0.72) 25%,
+    rgba(25, 22, 18, 0.88) 45%,
+    rgba(18, 16, 13, 0.72) 65%
+  );
+  background-size: 220% 100%;
+  animation: hoursShimmer 1.8s ease-in-out infinite;
 }
 
-.hours-row.is-friday {
-  border-color: var(--gold-line);
-  background: var(--gold-soft);
+@keyframes hoursShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
-.hours-day {
-  font-weight: 600;
-}
-
-.hours-time {
-  font-family: var(--font-accent);
-  letter-spacing: 0.05em;
-  color: var(--chalk);
-}
-
-.hours-row.is-friday .hours-time {
-  color: var(--gold);
+@media (prefers-reduced-motion: reduce) {
+  .hours-skeleton {
+    animation: none;
+  }
 }
 
 /* Plans */

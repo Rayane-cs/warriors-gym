@@ -14,7 +14,13 @@ import CustomCursor from './components/CustomCursor.vue'
 
 // Lazy-load below-the-fold sections off the critical hero path
 const VideoSection = defineAsyncComponent(() => import('./components/VideoSection.vue'))
+const HoursSection = defineAsyncComponent(() => import('./components/HoursSection.vue'))
 const SiteFooter = defineAsyncComponent(() => import('./components/SiteFooter.vue'))
+
+// On-demand mount gate so HoursSection chunk fetches only when scrolled near or clicked
+const hoursSectionRef = ref(null)
+const hoursSectionReady = ref(false)
+let hoursObserver = null
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -399,6 +405,7 @@ function handleAnchorClick(e) {
 
   e.preventDefault()
   e.stopPropagation()
+  if (hash === '#horaires') hoursSectionReady.value = true
   const offset = hash === '#top' ? 0 : 20
   const targetY = hash === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset
   smoothScrollTo(targetY)
@@ -485,6 +492,24 @@ onMounted(() => {
   handleNavScroll()
   setupScrollReveals()
   setupStatsObserver()
+  if (window.location.hash === '#horaires' || !('IntersectionObserver' in window) || !hoursSectionRef.value) {
+    hoursSectionReady.value = true
+  } else {
+    hoursObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            hoursSectionReady.value = true
+            hoursObserver.disconnect()
+            hoursObserver = null
+            break
+          }
+        }
+      },
+      { rootMargin: '260px 0px' }
+    )
+    hoursObserver.observe(hoursSectionRef.value)
+  }
   nextTick(() => updateActiveNavIndicator())
   window.addEventListener('scroll', handleNavScroll, { passive: true })
   window.addEventListener('resize', updateActiveNavIndicator, { passive: true })
@@ -507,6 +532,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
   if (revealObserver) revealObserver.disconnect()
   if (statsObserver) statsObserver.disconnect()
+  if (hoursObserver) hoursObserver.disconnect()
 })
 
 const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymInfo.coordinates.lng - 0.008}%2C${gymInfo.coordinates.lat - 0.005}%2C${gymInfo.coordinates.lng + 0.008}%2C${gymInfo.coordinates.lat + 0.005}&layer=mapnik&marker=${gymInfo.coordinates.lat}%2C${gymInfo.coordinates.lng}`
@@ -853,29 +879,15 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <VideoSection :lang="currentLang" />
 
-    <section id="horaires" class="section">
+    <section id="horaires" ref="hoursSectionRef" class="section hours-section-host">
       <div class="container">
-        <div class="reveal">
-          <div class="section-kicker">{{ t.hours.kicker }}</div>
-          <h2 class="section-title">{{ t.hours.title }}</h2>
-          <p class="section-sub">
-            {{ t.hours.sub }}
-          </p>
-        </div>
-
-        <div class="card spotlight-card reveal" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-          <ul class="hours-list">
-            <li
-              v-for="entry in t.hours.items"
-              :key="entry.day"
-              class="hours-row"
-              :class="{ 'is-friday': entry.highlight }"
-            >
-              <span class="hours-day">{{ entry.day }}</span>
-              <span class="hours-time">{{ entry.time }}</span>
-            </li>
-          </ul>
-        </div>
+        <HoursSection
+          v-if="hoursSectionReady"
+          :lang="currentLang"
+          :hours="t.hours"
+          :phone-href="gymInfo.phoneHref"
+        />
+        <div v-else class="hours-skeleton" aria-hidden="true"></div>
       </div>
     </section>
 
