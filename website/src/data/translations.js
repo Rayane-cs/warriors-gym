@@ -102,9 +102,9 @@ export const translations = {
       mapTitle: 'Warriors Gym Ouled Fares Map'
     },
     cta: {
-      title: 'Ready to get started?',
+      title: 'Claim your spot on the floor.',
       description:
-        'Call Warriors Gym directly to check current rates, available time slots, and start training today.'
+        'Call Warriors Gym now to lock in current rates, confirm today’s time slots, and start training tonight.'
     },
     footer: {
       location: 'Ouled Fares, Chlef'
