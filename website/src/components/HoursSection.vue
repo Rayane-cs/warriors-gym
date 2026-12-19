@@ -366,7 +366,7 @@ function downloadPoster() {
   ctx.font = '700 28px Oswald, sans-serif'
   ctx.fillText('WARRIORS GYM · OULED FARES, CHLEF', 96, 130)
 
-  ctx.fillStyle = '#f5f2eb'
+  ctx.fillStyle = '#fffafa'
   ctx.font = '700 84px "Bebas Neue", Oswald, sans-serif'
   ctx.fillText('OPENING HOURS', 96, 224)
 
@@ -383,7 +383,7 @@ function downloadPoster() {
     ctx.beginPath()
     ctx.arc(lx + 8, 282, 8, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#f5f2eb'
+    ctx.fillStyle = '#fffafa'
     ctx.fillText(item.text, lx + 26, 290)
     lx += 160
   }
@@ -394,11 +394,11 @@ function downloadPoster() {
   for (const day of SCHEDULE) {
     ctx.fillStyle = '#12100d'
     ctx.fillRect(96, ry, w - 192, rowH - 18)
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+    ctx.strokeStyle = 'rgba(255, 250, 250,0.08)'
     ctx.lineWidth = 2
     ctx.strokeRect(96, ry, w - 192, rowH - 18)
 
-    ctx.fillStyle = '#f5f2eb'
+    ctx.fillStyle = '#fffafa'
     ctx.font = '700 30px Oswald, sans-serif'
     ctx.fillText(day.en.toUpperCase(), 126, ry + 52)
     ctx.fillStyle = '#b5afa2'
@@ -928,7 +928,7 @@ onBeforeUnmount(() => {
   padding: 4px;
   border-radius: 999px;
   background: var(--iron);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 250, 250, 0.09);
 }
 
 .toggle-indicator {
@@ -987,7 +987,7 @@ onBeforeUnmount(() => {
 .mobile-day-card {
   border-radius: 14px;
   background: var(--iron);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 250, 250, 0.08);
   padding: 0.92rem 1rem;
 }
 
@@ -1126,7 +1126,7 @@ onBeforeUnmount(() => {
 }
 
 .hours-timeline-card {
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 250, 250, 0.09);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.46);
   display: flex;
   flex-direction: column;
@@ -1274,7 +1274,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 250, 250, 0.08);
 }
 
 .status-local-clock {
@@ -1304,8 +1304,8 @@ onBeforeUnmount(() => {
   align-self: flex-start;
   padding: 0.52rem 0.9rem;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 250, 250, 0.03);
+  border: 1px solid rgba(255, 250, 250, 0.1);
   font-family: var(--font-accent);
   font-size: 0.8rem;
   letter-spacing: 0.11em;
@@ -1377,13 +1377,13 @@ onBeforeUnmount(() => {
   align-items: center;
   padding: 0.62rem 0.72rem;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 250, 250, 0.02);
+  border: 1px solid rgba(255, 250, 250, 0.06);
   transition: border-color 0.25s ease, background 0.25s ease;
 }
 
 .timeline-row:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 250, 250, 0.14);
 }
 
 .timeline-row.is-today {
@@ -1595,7 +1595,7 @@ onBeforeUnmount(() => {
 .hours-btn-outline {
   background: transparent;
   color: var(--chalk);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 250, 250, 0.28);
 }
 
 .hours-btn-outline:hover {

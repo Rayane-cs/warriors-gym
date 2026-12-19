@@ -408,7 +408,7 @@ onBeforeUnmount(() => {
   position: relative;
   border-radius: 16px;
   background: linear-gradient(165deg, rgba(22, 19, 15, 0.96) 0%, rgba(16, 14, 11, 0.98) 65%, rgba(11, 10, 8, 1) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 250, 250, 0.09);
   overflow: hidden;
   opacity: 0;
   transform: translate3d(0, 22px, 0);
@@ -565,7 +565,7 @@ onBeforeUnmount(() => {
   position: relative;
   height: 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 250, 250, 0.06);
   overflow: hidden;
 }
 

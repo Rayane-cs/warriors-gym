@@ -466,7 +466,7 @@ onBeforeUnmount(() => {
   align-items: center;
   border-radius: 14px;
   background: linear-gradient(165deg, rgba(22, 19, 15, 0.96) 0%, rgba(16, 14, 11, 0.98) 65%, rgba(11, 10, 8, 1) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 250, 250, 0.09);
   padding: 1.05rem 1.05rem;
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -827,7 +827,7 @@ onBeforeUnmount(() => {
     align-items: baseline;
     justify-content: space-between;
     padding-top: 0.95rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 250, 250, 0.08);
   }
 
   .plan-standard-label {

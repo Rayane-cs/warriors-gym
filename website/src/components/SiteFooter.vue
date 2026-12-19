@@ -163,8 +163,8 @@ defineProps({
   display: grid;
   place-items: center;
   color: var(--chalk);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1.5px solid rgba(255, 250, 250, 0.2);
+  background: rgba(255, 250, 250, 0.03);
   transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

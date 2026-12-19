@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
 
 .custom-cursor-layer.is-hovering .cursor-dot-inner {
   transform: scale(0.55);
-  background: #f4f4f5;
+  background: #fffafa;
 }
 
 .custom-cursor-layer.is-pressed .cursor-ring-inner {
