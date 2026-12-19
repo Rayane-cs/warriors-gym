@@ -13,6 +13,7 @@ import ScrollLogo3D from './components/ScrollLogo3D.vue'
 import LogoLoader from './components/LogoLoader.vue'
 import CustomCursor from './components/CustomCursor.vue'
 import SiteFooter from './components/SiteFooter.vue'
+import VideoSection from './components/VideoSection.vue'
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -818,6 +819,8 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
         </TransitionGroup>
       </div>
     </section>
+
+    <VideoSection :lang="currentLang" />
 
     <section id="horaires" class="section">
       <div class="container">
