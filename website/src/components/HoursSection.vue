@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
 
     <!-- Desktop Bento Grid -->
     <div class="hours-bento">
-      <!-- Left Status & Patterns Card -->
+      <!-- Left Status Card (styled after reference card with live session data) -->
       <article
         class="hours-status-card spotlight-card"
         @mousemove="updateSpotlight"
@@ -592,80 +592,108 @@ onBeforeUnmount(() => {
             <span class="status-dot" aria-hidden="true"></span>
             <span>{{ liveStatus.isOpen ? copy.openNow : copy.closedNow }}</span>
           </span>
-          <span class="status-meta-label">{{ copy.currentStatus }}</span>
+
+          <span class="status-meta-label">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>{{ copy.currentStatus }}</span>
+          </span>
         </div>
 
         <div class="status-hero">
-          <div class="status-now-label">{{ copy.nowTraining }}</div>
-          <div
-            class="status-gender-title"
-            :class="`is-${liveStatus.type}`"
-          >
+          <div class="status-time-big" dir="ltr">
             {{
-              liveStatus.type === 'men'
-                ? copy.menLabel
-                : liveStatus.type === 'women'
-                  ? copy.womenLabel
-                  : copy.closedLabel
+              liveStatus.isOpen
+                ? formatRangeSpaced(liveStatus.currentSlot.start, liveStatus.currentSlot.end)
+                : formatRangeSpaced(liveStatus.nextSlot.start, liveStatus.nextSlot.end)
             }}
           </div>
-          <p v-if="liveStatus.isOpen" class="status-until">
-            {{ copy.until }} <strong dir="ltr">{{ formatDecimalHour(liveStatus.currentSlot.end) }}</strong>
-          </p>
-          <p v-if="liveStatus.nextSlot" class="status-next">
-            {{ copy.nextPrefix }}
-            <strong :class="liveStatus.nextSlot.type === 'men' ? 'text-men' : 'text-women'">
-              {{ liveStatus.nextSlot.type === 'men' ? copy.menLabel : copy.womenLabel }}
-            </strong>
-            {{ copy.fromPrefix }} <span dir="ltr">{{ formatDecimalHour(liveStatus.nextSlot.start) }}</span>
+
+          <p class="status-meta-lines">
+            <span>
+              {{ copy.nowTraining }} ·
+              <strong
+                :class="
+                  liveStatus.type === 'men'
+                    ? 'text-men'
+                    : liveStatus.type === 'women'
+                      ? 'text-women'
+                      : 'text-closed'
+                "
+              >
+                {{
+                  liveStatus.type === 'men'
+                    ? copy.menLabel
+                    : liveStatus.type === 'women'
+                      ? copy.womenLabel
+                      : copy.closedLabel
+                }}
+              </strong>
+            </span>
+            <span v-if="liveStatus.nextSlot" class="status-next-gold">
+              {{ copy.nextPrefix }}
+              <strong>
+                {{ liveStatus.nextSlot.type === 'men' ? copy.menLabel : copy.womenLabel }}
+              </strong>
+              · <span dir="ltr">{{ formatDecimalHour(liveStatus.nextSlot.start) }}</span>
+            </span>
           </p>
         </div>
 
-        <div class="patterns-block">
-          <div class="patterns-title">{{ copy.patternsTitle }}</div>
-
-          <!-- Pattern 1: Sat/Sun/Tue/Wed -->
-          <div class="pattern-item">
-            <div class="pattern-days">{{ copy.p1Days }}</div>
-            <div class="pattern-track" dir="ltr">
-              <span class="p-seg p-men" :style="{ left: `${pctFromHour(7)}%`, width: `${pctFromHour(11.5) - pctFromHour(7)}%` }"></span>
-              <span class="p-seg p-women" :style="{ left: `${pctFromHour(12)}%`, width: `${pctFromHour(16.5) - pctFromHour(12)}%` }"></span>
-              <span class="p-seg p-men" :style="{ left: `${pctFromHour(16.5)}%`, width: `${pctFromHour(23.5) - pctFromHour(16.5)}%` }"></span>
-            </div>
-            <div class="pattern-legend">
-              <span><i class="dot-men"></i><strong>{{ copy.menLabel }}</strong> <span dir="ltr">07:00–11:30 · 16:30–23:30</span></span>
-              <span><i class="dot-women"></i><strong>{{ copy.womenLabel }}</strong> <span dir="ltr">12:00–16:30</span></span>
-            </div>
+        <div class="status-footer">
+          <div class="status-divider-row">
+            <span class="status-local-clock">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <span dir="ltr">{{ algiersNow.timeStr }}</span>
+            </span>
+            <span class="status-days-meta">7 DAYS / WEEK</span>
           </div>
 
-          <!-- Pattern 2: Mon/Thu -->
-          <div class="pattern-item">
-            <div class="pattern-days">{{ copy.p2Days }}</div>
-            <div class="pattern-track" dir="ltr">
-              <span class="p-seg p-women" :style="{ left: `${pctFromHour(8)}%`, width: `${pctFromHour(12) - pctFromHour(8)}%` }"></span>
-              <span class="p-seg p-men" :style="{ left: `${pctFromHour(12)}%`, width: `${pctFromHour(23.5) - pctFromHour(12)}%` }"></span>
-            </div>
-            <div class="pattern-legend">
-              <span><i class="dot-women"></i><strong>{{ copy.womenLabel }}</strong> <span dir="ltr">08:00–12:00</span></span>
-              <span><i class="dot-men"></i><strong>{{ copy.menLabel }}</strong> <span dir="ltr">12:00–23:30</span></span>
-            </div>
+          <div class="status-location-chip">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>{{ copy.locationTag }}</span>
+            <span class="chip-live-dot" aria-hidden="true"></span>
           </div>
-
-          <!-- Pattern 3: Friday -->
-          <div class="pattern-item">
-            <div class="pattern-days">{{ copy.p3Days }}</div>
-            <div class="pattern-track p-track-closed" dir="ltr">
-              <span class="p-seg p-women" :style="{ left: `${pctFromHour(14)}%`, width: `${pctFromHour(17) - pctFromHour(14)}%` }"></span>
-            </div>
-            <div class="pattern-legend">
-              <span><i class="dot-closed"></i><strong>{{ copy.menLabel }}</strong> <span class="text-closed">{{ copy.closedLabel }}</span></span>
-              <span><i class="dot-women"></i><strong>{{ copy.womenLabel }}</strong> <span dir="ltr">14:00–17:00</span></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="status-location-chip">
-          <span>{{ copy.locationTag }}</span>
         </div>
       </article>
 
@@ -1088,12 +1116,12 @@ onBeforeUnmount(() => {
 }
 
 .hours-status-card {
-  border: 1px solid rgba(255, 204, 3, 0.42);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 204, 3, 0.06);
+  border: 1px solid rgba(255, 204, 3, 0.36);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5), 0 0 32px rgba(255, 204, 3, 0.05);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.4rem;
+  gap: 2rem;
   transition-delay: 60ms;
 }
 
@@ -1176,58 +1204,50 @@ onBeforeUnmount(() => {
 }
 
 .status-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   font-family: var(--font-accent);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
   color: var(--muted);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .status-hero {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.65rem;
 }
 
-.status-now-label {
-  font-family: var(--font-accent);
-  font-size: 0.82rem;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-.status-gender-title {
+.status-time-big {
   font-family: var(--font-display);
-  font-size: clamp(3.6rem, 5vw, 4.8rem);
-  line-height: 0.92;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.status-gender-title.is-men {
-  color: var(--men);
-}
-
-.status-gender-title.is-women {
-  color: var(--women);
-}
-
-.status-gender-title.is-closed {
-  color: var(--closed);
-}
-
-.status-until {
-  font-size: 1.05rem;
+  font-size: clamp(3rem, 4.4vw, 4.25rem);
+  line-height: 0.94;
+  letter-spacing: 0.025em;
   color: var(--chalk);
-  margin-top: 0.2rem;
   font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
 }
 
-.status-next {
-  font-size: 0.88rem;
+.status-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.94rem;
+  line-height: 1.45;
   color: var(--muted);
   font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.status-next-gold {
+  color: var(--gold);
+  opacity: 0.92;
+}
+
+.status-next-gold strong {
+  color: var(--gold);
 }
 
 .text-men {
@@ -1242,112 +1262,71 @@ onBeforeUnmount(() => {
   color: var(--closed);
 }
 
-/* 3 Patterns to Remember */
-.patterns-block {
-  padding-top: 1.15rem;
+.status-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.status-divider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
 }
 
-.patterns-title {
+.status-local-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   font-family: var(--font-accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--gold);
-  text-transform: uppercase;
-}
-
-.pattern-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.36rem;
-}
-
-.pattern-days {
-  font-family: var(--font-accent);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--chalk);
-  text-transform: uppercase;
-}
-
-.pattern-track {
-  position: relative;
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
-}
-
-.pattern-track.p-track-closed {
-  background: repeating-linear-gradient(
-    -55deg,
-    rgba(224, 90, 101, 0.34),
-    rgba(224, 90, 101, 0.34) 5px,
-    rgba(25, 16, 17, 0.8) 5px,
-    rgba(25, 16, 17, 0.8) 10px
-  );
-}
-
-.p-seg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-}
-
-.hours-redesign.is-in-view .p-seg {
-  transform: scaleX(1);
-}
-
-.p-men {
-  background: var(--men);
-}
-
-.p-women {
-  background: var(--women);
-}
-
-.pattern-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
   color: var(--muted);
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-.pattern-legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-}
-
-.pattern-legend strong {
-  color: #e6dfd2;
-  font-weight: 600;
+.status-days-meta {
+  font-family: var(--font-accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  text-transform: uppercase;
 }
 
 .status-location-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   align-self: flex-start;
-  padding: 0.44rem 0.82rem;
-  border-radius: 8px;
+  padding: 0.52rem 0.9rem;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-family: var(--font-accent);
   font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   color: #d6cfc2;
   text-transform: uppercase;
+}
+
+.status-location-chip svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.chip-live-dot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(255, 204, 3, 0.85);
 }
 
 /* Timeline Card internals */
