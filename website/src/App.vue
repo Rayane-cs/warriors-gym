@@ -12,6 +12,7 @@ import {
 import ScrollLogo3D from './components/ScrollLogo3D.vue'
 import LogoLoader from './components/LogoLoader.vue'
 import CustomCursor from './components/CustomCursor.vue'
+import SiteFooter from './components/SiteFooter.vue'
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -116,8 +117,10 @@ function handleNavLeave() {
 
 // Interruptible animated number counters (real public gym data)
 const statsRef = ref(null)
-const ratingCounter = useAnimatedCounter(gymInfo.rating.score, 1050, 1)
-const reviewsCounter = useAnimatedCounter(gymInfo.rating.reviewsCount, 900, 0)
+const ratingScore = Number(gymInfo.rating.score) || 4.4
+const ratingReviews = Number(gymInfo.rating.reviews) || 9
+const ratingCounter = useAnimatedCounter(ratingScore, 1050, 1)
+const reviewsCounter = useAnimatedCounter(ratingReviews, 900, 0)
 const hoursCounter = useAnimatedCounter(15, 950, 0)
 const distanceCounter = useAnimatedCounter(1, 800, 0)
 let countersStarted = false
@@ -125,8 +128,8 @@ let countersStarted = false
 function triggerCounters() {
   if (countersStarted) return
   countersStarted = true
-  ratingCounter.start(gymInfo.rating.score)
-  reviewsCounter.start(gymInfo.rating.reviewsCount)
+  ratingCounter.start(ratingScore)
+  reviewsCounter.start(ratingReviews)
   hoursCounter.start(15)
   distanceCounter.start(1)
 }
@@ -961,12 +964,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>© {{ new Date().getFullYear() }} {{ gymInfo.name }} — {{ t.footer.location }}</span>
-      <span>Vue 3 • Three.js • Vite • Vercel</span>
-    </div>
-  </footer>
+  <SiteFooter :lang="currentLang" :gym-info="gymInfo" />
 
   <!-- Animated Undo Toast -->
   <Transition name="toast-pop">
