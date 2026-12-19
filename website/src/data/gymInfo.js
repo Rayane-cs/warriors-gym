@@ -17,7 +17,8 @@ export const gymInfo = {
   // Paste your direct Google Maps share URL and Facebook page URL here
   links: {
     maps: '',
-    facebook: ''
+    facebook: 'https://www.facebook.com/profile.php?id=100077509265355',
+    instagram: 'https://www.instagram.com/warriors_gym.dz/?hl=en'
   },
   hours: [
     { day: 'Samedi', time: '08:00 – 23:00', highlight: false },
