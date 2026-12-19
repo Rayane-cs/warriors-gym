@@ -859,6 +859,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           v-if="pricingSectionReady"
           :lang="currentLang"
           :phone-href="gymInfo.phoneHref"
+          :whatsapp-href="gymInfo.whatsappHref"
         />
         <div v-else class="hours-skeleton" aria-hidden="true"></div>
       </div>

@@ -6,6 +6,8 @@ export const gymInfo = {
   landmark: 'À ~1 km de l’Université Hassiba Benbouali de Chlef',
   phoneDisplay: '+213 559 38 37 87',
   phoneHref: 'tel:+213559383787',
+  // Paste your WhatsApp click-to-chat URL here (leave empty to fall back to phone call)
+  whatsappHref: '',
   rating: {
     score: '4.4',
     reviews: 9
