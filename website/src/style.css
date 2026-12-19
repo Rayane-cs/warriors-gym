@@ -532,7 +532,7 @@ a {
   position: absolute;
   inset: -2%;
   background: var(--obsidian);
-  transform-origin: center center;
+  transform-origin: 14% center;
   will-change: transform, filter;
   z-index: 0;
 }
@@ -542,17 +542,22 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Focus on the glowing gym entrance door on tall phone viewports */
-  object-position: 62% 54%;
+  /* Crop/frame tightly on the Warriors Gym sign & glass entrance door (left side of photo) */
+  object-position: 4% 28%;
   background: var(--obsidian);
-  transform-origin: center center;
+  transform-origin: 14% center;
   animation: heroLivePan 22s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 @media (min-width: 48em) {
+  .hero-bg {
+    transform-origin: center center;
+  }
+
   .hero-bg-inner {
     object-position: center center;
+    transform-origin: center center;
   }
 }
 
