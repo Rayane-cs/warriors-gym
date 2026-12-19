@@ -1051,6 +1051,68 @@ a {
   margin-top: 1.25rem;
 }
 
+.map-facade {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  color: var(--chalk);
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 204, 3, 0.14) 0%, rgba(255, 204, 3, 0.04) 36%, transparent 66%),
+    var(--iron-elevated);
+  transition: border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.map-facade:hover {
+  border-color: var(--gold-line);
+  box-shadow: 0 12px 32px rgba(255, 204, 3, 0.1);
+}
+
+.map-facade-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image:
+    linear-gradient(to right, var(--slate) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--slate) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.map-facade-pin {
+  position: relative;
+  z-index: 1;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 204, 3, 0.12);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 24px rgba(255, 204, 3, 0.22);
+}
+
+.map-facade-cta {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.map-facade-hint {
+  position: relative;
+  z-index: 1;
+  max-width: 44ch;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
 .location-meta {
   display: flex;
   flex-wrap: wrap;

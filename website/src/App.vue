@@ -281,6 +281,19 @@ function showUndo(message, action) {
   }, 4500)
 }
 
+// Click-to-load facade so the heavy Google Maps iframe only loads on demand
+const mapLoaded = ref(false)
+const mapLoadLabel = computed(() => {
+  if (currentLang.value === 'fr') return 'Charger la carte interactive'
+  if (currentLang.value === 'ar') return 'تحميل الخريطة التفاعلية'
+  return 'Load interactive map'
+})
+const mapLoadHint = computed(() => {
+  if (currentLang.value === 'fr') return 'Cliquez pour afficher Google Maps sans ralentir le chargement initial.'
+  if (currentLang.value === 'ar') return 'اضغط لعرض خرائط Google بدون إبطاء تحميل الصفحة.'
+  return 'Click to load Google Maps without slowing down the initial page load.'
+})
+
 function performUndo() {
   if (!undoToast.value) return
   const { action } = undoToast.value
@@ -955,11 +968,30 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           </div>
 
           <iframe
+            v-if="mapLoaded"
             class="map-frame"
             :src="mapEmbedUrl"
             :title="t.location.mapTitle"
             loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
+          <button
+            v-else
+            type="button"
+            class="map-frame map-facade"
+            :aria-label="mapLoadLabel"
+            @click="mapLoaded = true"
+          >
+            <span class="map-facade-grid" aria-hidden="true"></span>
+            <span class="map-facade-pin" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+                <circle cx="12" cy="10" r="2.6" />
+              </svg>
+            </span>
+            <span class="map-facade-cta btn btn-primary">{{ mapLoadLabel }}</span>
+            <span class="map-facade-hint">{{ mapLoadHint }}</span>
+          </button>
         </div>
       </div>
     </section>
