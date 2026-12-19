@@ -531,17 +531,19 @@ a {
 .hero-bg {
   position: absolute;
   inset: -2%;
+  background: var(--obsidian);
   transform-origin: center center;
   will-change: transform, filter;
   z-index: 0;
 }
 
 .hero-bg-inner {
+  display: block;
   width: 100%;
   height: 100%;
-  background-image: url('/images/hero-entrance.jpg');
-  background-size: cover;
-  background-position: center center;
+  object-fit: cover;
+  object-position: center center;
+  background: var(--obsidian);
   transform-origin: center center;
   animation: heroLivePan 22s ease-in-out infinite alternate;
   will-change: transform;

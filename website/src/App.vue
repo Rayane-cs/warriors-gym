@@ -637,7 +637,18 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           filter: `brightness(${Math.max(0.42, 1.06 - heroScrollY * 0.00075)}) contrast(1.06) saturate(1.12)`
         }"
       >
-        <div class="hero-bg-inner"></div>
+        <img
+          class="hero-bg-inner"
+          src="/images/hero-entrance-1280.webp"
+          srcset="/images/hero-entrance-800.webp 800w, /images/hero-entrance-1280.webp 1280w, /images/hero-entrance-1920.webp 1344w"
+          sizes="100vw"
+          width="1344"
+          height="756"
+          alt="Warriors Gym twilight entrance in Ouled Fares, Chlef"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
