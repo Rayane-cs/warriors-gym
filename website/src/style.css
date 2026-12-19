@@ -1277,6 +1277,7 @@ a {
 }
 
 .btn-swap-label {
+  gap: 0.48rem;
   transform: translateY(0);
   opacity: 1;
 }

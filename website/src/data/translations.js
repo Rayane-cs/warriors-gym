@@ -21,7 +21,7 @@ export const translations = {
       title: 'WARRIORS GYM',
       subtitle:
         'Built for strength, discipline, and real results. Train on your schedule with no compromises.',
-      discover: 'Discover',
+      discover: 'Watch the tour',
       location: 'Location',
       scrollAria: 'Scroll down'
     },
@@ -127,7 +127,7 @@ export const translations = {
       title: 'WARRIORS GYM',
       subtitle:
         'Pensé pour la force, la discipline et les vrais résultats. Entraînez-vous selon vos horaires, sans compromis.',
-      discover: 'Découvrir',
+      discover: 'Voir la visite',
       location: 'Localisation',
       scrollAria: 'Défiler vers le bas'
     },
@@ -232,7 +232,7 @@ export const translations = {
       locationTag: 'أولاد فارس، الشلف',
       title: 'WARRIORS GYM',
       subtitle: 'مصمم للقوة والانضباط والنتائج الحقيقية. تدرب وفق جدولك دون أي تنازلات.',
-      discover: 'اكتشف',
+      discover: 'شاهد الجولة',
       location: 'الموقع',
       scrollAria: 'انتقل للأسفل'
     },

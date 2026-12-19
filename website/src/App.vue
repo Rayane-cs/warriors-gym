@@ -682,26 +682,33 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
           <div class="hero-actions">
             <a
               class="btn hero-btn hero-btn-discover hero-btn-swap btn-magnetic"
-              href="#apropos"
+              href="#tour-video"
               :aria-label="t.hero.discover"
               @mousemove="onMagneticMove"
               @mouseleave="onMagneticLeave"
             >
-              <span class="btn-swap-label">{{ t.hero.discover }}</span>
+              <span class="btn-swap-label">
+                <svg
+                  class="hero-btn-icon"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <span>{{ t.hero.discover }}</span>
+              </span>
               <span class="btn-swap-icon" aria-hidden="true">
                 <svg
-                  class="hero-btn-icon hero-icon-loupe"
+                  class="hero-btn-icon"
                   width="20"
                   height="20"
                   viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  fill="currentColor"
                 >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.8-3.8" />
+                  <path d="M8 5.14v14l11-7-11-7z" />
                 </svg>
               </span>
             </a>
