@@ -512,7 +512,7 @@ onMounted(() => {
           }
         }
       },
-      { rootMargin: '260px 0px' }
+      { rootMargin: '1200px 0px' }
     )
     hoursObserver.observe(hoursSectionRef.value)
   }
@@ -530,9 +530,19 @@ onMounted(() => {
           }
         }
       },
-      { rootMargin: '260px 0px' }
+      { rootMargin: '1200px 0px' }
     )
     pricingObserver.observe(pricingSectionRef.value)
+  }
+  // Idle-prefetch Hours & Pricing chunks right after hero paint so scrolling hits zero wait
+  const warmBelowFold = () => {
+    import('./components/HoursSection.vue').catch(() => {})
+    import('./components/PricingSection.vue').catch(() => {})
+  }
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(warmBelowFold, { timeout: 1200 })
+  } else {
+    window.setTimeout(warmBelowFold, 350)
   }
   nextTick(() => updateActiveNavIndicator())
   window.addEventListener('scroll', handleNavScroll, { passive: true })

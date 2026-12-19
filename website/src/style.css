@@ -542,11 +542,18 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
+  /* Focus on the glowing gym entrance door on tall phone viewports */
+  object-position: 62% 54%;
   background: var(--obsidian);
   transform-origin: center center;
   animation: heroLivePan 22s ease-in-out infinite alternate;
   will-change: transform;
+}
+
+@media (min-width: 48em) {
+  .hero-bg-inner {
+    object-position: center center;
+  }
 }
 
 .hero-scrim {
