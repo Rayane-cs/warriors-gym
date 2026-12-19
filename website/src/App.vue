@@ -11,6 +11,7 @@ import {
 } from './composables/useInteractions.js'
 import LogoLoader from './components/LogoLoader.vue'
 import CustomCursor from './components/CustomCursor.vue'
+import AboutSection from './components/AboutSection.vue'
 
 // Lazy-load below-the-fold sections off the critical hero path
 const VideoSection = defineAsyncComponent(() => import('./components/VideoSection.vue'))
@@ -824,80 +825,7 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
 
     <section id="apropos" class="section section-alt">
       <div class="container">
-        <div class="reveal">
-          <div class="section-kicker">{{ t.about.kicker }}</div>
-          <h2 class="section-title">{{ t.about.title }}</h2>
-          <p class="section-sub">
-            {{ t.about.subBefore }}<code>src/data/gymInfo.js</code>{{ t.about.subAfter }}
-          </p>
-        </div>
-
-        <div ref="statsRef" class="stats-strip stats-counters reveal">
-          <div class="stat-item spotlight-card" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-            <div class="stat-value">{{ ratingCounter.display.value }}<span>/5</span></div>
-            <div class="stat-label">{{ uiLabels.rating }}</div>
-          </div>
-          <div class="stat-item spotlight-card" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-            <div class="stat-value">{{ reviewsCounter.display.value }}</div>
-            <div class="stat-label">{{ uiLabels.reviews }}</div>
-          </div>
-          <div class="stat-item spotlight-card" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-            <div class="stat-value">{{ hoursCounter.display.value }}<span>h</span></div>
-            <div class="stat-label">{{ uiLabels.hoursDay }}</div>
-          </div>
-          <div class="stat-item spotlight-card" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-            <div class="stat-value">~{{ distanceCounter.display.value }}<span>km</span></div>
-            <div class="stat-label">{{ uiLabels.uhbcDist }}</div>
-          </div>
-        </div>
-
-        <div class="drag-hint-row">
-          <span class="drag-hint-label">⋮⋮ {{ uiLabels.dragHint }}</span>
-        </div>
-
-        <TransitionGroup name="card-flip" tag="div" class="grid-3">
-          <article
-            v-for="(pillar, posIdx) in orderedPillars"
-            :key="pillar.origIdx"
-            class="card pillar-card spotlight-card expandable-card reveal"
-            :class="{
-              'is-expanded': expandedPillar === pillar.origIdx,
-              'is-dragging': dragFromIdx === posIdx,
-              'is-drag-over': dragOverIdx === posIdx
-            }"
-            draggable="true"
-            @dragstart="onPillarDragStart(posIdx, $event)"
-            @dragover.prevent="onPillarDragOver(posIdx)"
-            @drop.prevent="onPillarDrop(posIdx)"
-            @dragend="onPillarDragEnd"
-            @mousemove="updateSpotlight"
-            @mouseleave="clearSpotlight"
-            @click="togglePillar(pillar.origIdx)"
-          >
-            <div class="card-top-row">
-              <div class="pillar-num">{{ pillar.index }}</div>
-              <div class="card-controls">
-                <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-                <span
-                  class="icon-morph-plus"
-                  :class="{ 'is-open': expandedPillar === pillar.origIdx }"
-                  aria-hidden="true"
-                >
-                  <span></span>
-                  <span></span>
-                </span>
-              </div>
-            </div>
-            <h3>{{ pillar.title }}</h3>
-            <p>{{ pillar.description }}</p>
-
-            <div class="expand-panel" :class="{ 'is-open': expandedPillar === pillar.origIdx }">
-              <div class="expand-panel-inner">
-                <p class="expand-detail">{{ uiLabels.pillarDetails[pillar.origIdx] }}</p>
-              </div>
-            </div>
-          </article>
-        </TransitionGroup>
+        <AboutSection :lang="currentLang" :about="t.about" :labels="uiLabels" />
       </div>
     </section>
 

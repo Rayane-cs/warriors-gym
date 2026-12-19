@@ -28,26 +28,26 @@ export const translations = {
     about: {
       kicker: 'Identity & Approach',
       title: 'Built for serious training',
-      subBefore: 'Freely customize these blocks in ',
-      subAfter: ' once you confirm equipment and session schedules with the gym.',
+      subBefore: '',
+      subAfter: 'Dedicated training space in Ouled Fares with structured Men and Women sessions from early morning until late night.',
       pillars: [
         {
           index: '01',
           title: 'Strength & Lifting',
           description:
-            'A space focused on strength training, muscle building, and steady progression (equipment details to be confirmed).'
+            'Focused iron floor built for strength training, muscle building, and steady, distraction-free progression.'
         },
         {
           index: '02',
-          title: 'Extended Hours',
+          title: 'All-Day Access',
           description:
-            'Open from 08:00 to 23:00 Saturday through Thursday so you can train before or after classes and work.'
+            'Alternating Men and Women sessions running 07:00 to 23:30 across the week to fit classes and work.'
         },
         {
           index: '03',
           title: 'Near UHBC Campus',
           description:
-            'Located about 1 km from Hassiba Benbouali University of Chlef, easy to reach in Ouled Fares.'
+            'About 1 km from Hassiba Benbouali University of Chlef, easy to reach on foot or by car in Ouled Fares.'
         }
       ]
     },
@@ -134,26 +134,26 @@ export const translations = {
     about: {
       kicker: 'Identité & Approche',
       title: 'Pensé pour l’entraînement sérieux',
-      subBefore: 'Modifiez librement ces blocs dans ',
-      subAfter: ' dès que vous aurez confirmé les équipements et les séances avec la salle.',
+      subBefore: '',
+      subAfter: 'Un espace dédié à Ouled Fares avec des créneaux Hommes et Femmes structurés du matin jusqu’au soir.',
       pillars: [
         {
           index: '01',
           title: 'Musculation & Force',
           description:
-            'Espace pensé pour le renforcement, la prise de masse et la progression régulière (détails équipements à confirmer).'
+            'Un plateau pensé pour la force, la prise de masse et une progression régulière sans distraction.'
         },
         {
           index: '02',
-          title: 'Horaires Étendus',
+          title: 'Amplitude Large',
           description:
-            'Ouvert de 08:00 à 23:00 du samedi au jeudi pour s’entraîner avant ou après les cours et le travail.'
+            'Créneaux alternés Hommes et Femmes de 07:00 à 23:30 en semaine, adaptés aux cours et au travail.'
         },
         {
           index: '03',
           title: 'Proche de l’UHBC',
           description:
-            'Situé à environ 1 km de l’Université Hassiba Benbouali de Chlef, facile d’accès à Ouled Fares.'
+            'À environ 1 km de l’Université Hassiba Benbouali de Chlef, facile d’accès à Ouled Fares.'
         }
       ]
     },
@@ -239,23 +239,23 @@ export const translations = {
     about: {
       kicker: 'الهوية والأسلوب',
       title: 'مصمم للتدريب الجاد',
-      subBefore: 'يمكنك تعديل هذه المعلومات بحرية في ',
-      subAfter: ' فور تأكيد المعدات والحصص مع القاعة.',
+      subBefore: '',
+      subAfter: 'مساحة تدريب مخصصة في أولاد فارس بحصص منظمة للرجال والنساء من الصباح الباكر حتى المساء.',
       pillars: [
         {
           index: '01',
           title: 'كمال الأجسام والقوة',
-          description: 'مساحة مخصصة للتقوية وبناء العضلات والتطور المستمر (تفاصيل المعدات قيد التأكيد).'
+          description: 'فضاء مخصص لتدريب القوة وبناء العضلات والتطور المستمر في أجواء مركزة.'
         },
         {
           index: '02',
-          title: 'أوقات عمل ممتدة',
-          description: 'مفتوح من 08:00 إلى 23:00 من السبت إلى الخميس لتتمرن قبل أو بعد الدراسة والعمل.'
+          title: 'أوقات مرنة طوال اليوم',
+          description: 'حصص متناوبة للرجال والنساء من 07:00 إلى 23:30 لتناسب أوقات الدراسة والعمل.'
         },
         {
           index: '03',
           title: 'قريب من جامعة الشلف',
-          description: 'يقع على بعد حوالي 1 كم من جامعة حسيبة بن بوعلي بالشلف، ويسهل الوصول إليه في أولاد فارس.'
+          description: 'على بعد حوالي 1 كم من جامعة حسيبة بن بوعلي بالشلف، يسهل الوصول إليه في أولاد فارس.'
         }
       ]
     },
