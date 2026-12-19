@@ -967,18 +967,6 @@ const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${gymI
         </div>
 
         <div class="card spotlight-card reveal" @mousemove="updateSpotlight" @mouseleave="clearSpotlight">
-          <div class="location-meta">
-            <div>
-              <p style="font-weight: 600">{{ t.location.address }}</p>
-              <p style="color: var(--muted); font-size: 0.92rem">
-                {{ t.location.landmark }}
-              </p>
-            </div>
-            <span class="coord-chip">
-              {{ gymInfo.coordinates.lat }}, {{ gymInfo.coordinates.lng }}
-            </span>
-          </div>
-
           <iframe
             v-if="mapLoaded"
             class="map-frame"
