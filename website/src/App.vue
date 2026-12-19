@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
 import { gymInfo } from './data/gymInfo.js'
 import { SUPPORTED_LANGS, translations } from './data/translations.js'
 import {
@@ -9,11 +9,13 @@ import {
   onMagneticMove,
   onMagneticLeave
 } from './composables/useInteractions.js'
-import ScrollLogo3D from './components/ScrollLogo3D.vue'
 import LogoLoader from './components/LogoLoader.vue'
 import CustomCursor from './components/CustomCursor.vue'
-import SiteFooter from './components/SiteFooter.vue'
-import VideoSection from './components/VideoSection.vue'
+
+// Lazy-load heavy 3D engine (Three.js) and below-the-fold sections off the critical hero path
+const ScrollLogo3D = defineAsyncComponent(() => import('./components/ScrollLogo3D.vue'))
+const VideoSection = defineAsyncComponent(() => import('./components/VideoSection.vue'))
+const SiteFooter = defineAsyncComponent(() => import('./components/SiteFooter.vue'))
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
