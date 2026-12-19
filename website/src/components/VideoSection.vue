@@ -154,38 +154,6 @@ onBeforeUnmount(() => {
 
         <div class="video-overlay" aria-hidden="true"></div>
 
-        <!-- Rotating circular text ring + centered play button -->
-        <div class="abs-center-play" :style="{ opacity: badgeOpacity > 0.08 ? 1 : 0.85 }">
-          <svg
-            class="spin-circle-text"
-            viewBox="0 0 200 200"
-            aria-hidden="true"
-          >
-            <defs>
-              <path
-                id="warriorsCirclePath"
-                d="M 100, 100 m -74, 0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0"
-              />
-            </defs>
-            <text fill="rgba(244, 244, 245, 0.9)" font-size="11.2" font-weight="600" letter-spacing="3.2">
-              <textPath href="#warriorsCirclePath">{{ copy.ringText }}</textPath>
-            </text>
-          </svg>
-
-          <button
-            type="button"
-            class="play-btn btn-magnetic"
-            :aria-label="copy.playLabel"
-            @mousemove="onMagneticMove"
-            @mouseleave="onMagneticLeave"
-            @click="openVideo"
-          >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.14v14l11-7-11-7z" />
-            </svg>
-          </button>
-        </div>
-
         <div v-if="videoMissing" class="video-pending-pill">
           <span class="pending-dot" aria-hidden="true"></span>
           <span>{{ copy.pendingBadge }}</span>
@@ -287,66 +255,6 @@ onBeforeUnmount(() => {
   inset: 0;
   background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 100%);
   pointer-events: none;
-}
-
-/* Spylt-style rotating circle text + centered glass play button */
-.abs-center-play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(140px, 38vw, 180px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  z-index: 4;
-  transition: opacity 0.25s ease;
-}
-
-.spin-circle-text {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  font-family: var(--font-accent);
-  animation: circleTextSpin 14s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes circleTextSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.play-btn {
-  width: clamp(62px, 16vw, 78px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 204, 3, 0.65);
-  background: rgba(12, 12, 16, 0.62);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  color: var(--gold);
-  display: grid;
-  place-items: center;
-  padding-left: 4px;
-  cursor: pointer;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.play-btn:hover {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--obsidian);
-}
-
-.play-btn:active {
-  transform: scale(0.92);
 }
 
 .video-pending-pill {
