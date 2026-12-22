@@ -14,6 +14,14 @@ const props = defineProps({
   whatsappHref: {
     type: String,
     default: ''
+  },
+  plans: {
+    type: Array,
+    default: null
+  },
+  registrationFee: {
+    type: Number,
+    default: 500
   }
 })
 
@@ -87,9 +95,30 @@ function formatNum(value) {
   return Math.round(value).toLocaleString('en-US')
 }
 
+const activePlans = computed(() => {
+  const source = Array.isArray(props.plans) && props.plans.length ? props.plans : PLANS
+  return source.map((plan) => {
+    const standard = Number(plan.standard) || 0
+    const student = Number(plan.student) || 0
+    const sessions = Number(plan.sessions) || 1
+    const save = Math.max(0, standard - student)
+    return {
+      id: plan.id || String(sessions),
+      sessions,
+      standard,
+      student,
+      save: String(save),
+      perSession: Math.round(student / sessions),
+      bestValue: Boolean(plan.bestValue)
+    }
+  })
+})
+
+const feeText = computed(() => formatNum(props.registrationFee ?? 500))
+
 const animatedPlans = computed(() => {
   const p = countProgress.value
-  return PLANS.map((plan) => ({
+  return activePlans.value.map((plan) => ({
     ...plan,
     sessionsDisplay: Math.round(plan.sessions * p),
     standardDisplay: `${formatNum(plan.standard * p)} DA`,
@@ -111,8 +140,8 @@ const copy = computed(() => {
       savePrefix: 'ÉCO',
       perSessionSuffix: 'DA / séance',
       bestValue: 'MEILLEUR CHOIX',
-      regFee: '+ 500 DA de frais d’inscription',
-      regFeeMobile: '+ 500 DA de frais d’inscription par formule',
+      regFee: `+ ${feeText.value} DA de frais d’inscription`,
+      regFeeMobile: `+ ${feeText.value} DA de frais d’inscription par formule`,
       bannerTitle: 'ÉTUDIANT ? APPORTEZ VOTRE CARTE',
       bannerBody:
         'Une carte étudiante valide est requise lors de l’inscription. Présentez-la à l’accueil pour bénéficier du tarif étudiant ; sans elle, le tarif standard s’applique.',
@@ -138,8 +167,8 @@ const copy = computed(() => {
       savePrefix: 'وفر',
       perSessionSuffix: 'دج / حصة',
       bestValue: 'أفضل قيمة',
-      regFee: '+ 500 دج حقوق التسجيل',
-      regFeeMobile: '+ 500 دج حقوق التسجيل لكل عرض',
+      regFee: `+ ${feeText.value} دج حقوق التسجيل`,
+      regFeeMobile: `+ ${feeText.value} دج حقوق التسجيل لكل عرض`,
       bannerTitle: 'طالب؟ أحضر بطاقة الطالب',
       bannerBody:
         'يُشترط تقديم بطاقة طالب سارية المفعول عند التسجيل في الاستقبال للاستفادة من سعر الطلبة، وإلا يُطبَّق السعر العادي.',
@@ -164,8 +193,8 @@ const copy = computed(() => {
     savePrefix: 'SAVE',
     perSessionSuffix: 'DA / session',
     bestValue: 'BEST VALUE',
-    regFee: '+ 500 DA registration fee',
-    regFeeMobile: '+ 500 DA registration fee on each plan',
+    regFee: `+ ${feeText.value} DA registration fee`,
+    regFeeMobile: `+ ${feeText.value} DA registration fee on each plan`,
     bannerTitle: 'STUDENT? BRING YOUR STUDENT CARD',
     bannerBody:
       'A valid student card is required when you subscribe. Show it at the front desk to get student prices; without it, standard prices apply.',

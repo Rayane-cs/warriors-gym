@@ -14,6 +14,10 @@ const props = defineProps({
   phoneHref: {
     type: String,
     default: 'tel:+213559383787'
+  },
+  schedule: {
+    type: Array,
+    default: null
   }
 })
 
@@ -103,6 +107,50 @@ const SCHEDULE = [
     ]
   }
 ]
+
+const DAY_META = Object.fromEntries(SCHEDULE.map((d) => [d.key, { en: d.en, fr: d.fr, ar: d.ar }]))
+
+function hhmmToDec(value) {
+  if (typeof value === 'number') return value
+  const [h, m] = String(value || '0:0').split(':').map(Number)
+  return (h || 0) + (m || 0) / 60
+}
+
+function inferSlotKey(startDec, endDec) {
+  if (endDec - startDec >= 8) return 'allDay'
+  if (startDec < 11) return 'morning'
+  if (startDec < 14) return 'midday'
+  if (startDec < 16.5) return 'afternoon'
+  return 'evening'
+}
+
+const activeSchedule = computed(() => {
+  if (!Array.isArray(props.schedule) || props.schedule.length !== 7) return SCHEDULE
+  return props.schedule.map((day) => {
+    const meta = DAY_META[day.key] || { en: day.key, fr: day.key, ar: day.key }
+    const slots = (Array.isArray(day.slots) ? day.slots : []).map((s) => {
+      const start = hhmmToDec(s.start)
+      const end = hhmmToDec(s.end)
+      const startLabel = typeof s.start === 'string' ? s.start : `${String(Math.floor(start)).padStart(2, '0')}:00`
+      const endLabel = typeof s.end === 'string' ? s.end : `${String(Math.floor(end)).padStart(2, '0')}:00`
+      return {
+        type: s.type,
+        start,
+        end,
+        label: `${startLabel}–${endLabel}`,
+        slotKey: inferSlotKey(start, end)
+      }
+    })
+    return {
+      key: day.key,
+      en: meta.en,
+      fr: meta.fr,
+      ar: meta.ar,
+      menClosed: Boolean(day.menClosed),
+      slots
+    }
+  })
+})
 
 const sectionRef = ref(null)
 const isInView = ref(false)
@@ -274,7 +322,7 @@ const algiersNow = computed(() => {
 const liveStatus = computed(() => {
   const dayIdx = algiersNow.value.dayIndex
   const h = algiersNow.value.decimalHour
-  const today = SCHEDULE[dayIdx]
+  const today = activeSchedule.value[dayIdx]
 
   const currentSlot = today.slots.find((s) => h >= s.start && h < s.end) || null
   let nextSlot = null
@@ -287,7 +335,7 @@ const liveStatus = computed(() => {
   }
 
   if (!nextSlot) {
-    const tomorrow = SCHEDULE[(dayIdx + 1) % 7]
+    const tomorrow = activeSchedule.value[(dayIdx + 1) % 7]
     nextSlot = tomorrow.slots[0]
     nextIsTomorrow = true
   }
@@ -308,7 +356,7 @@ const nowMarkerPercent = computed(() => {
 })
 
 const dayRows = computed(() => {
-  return SCHEDULE.map((day, idx) => {
+  return activeSchedule.value.map((day, idx) => {
     const primaryName = props.lang === 'fr' ? day.fr : props.lang === 'ar' ? day.ar : day.en
     const secondaryName = props.lang === 'ar' ? day.en : day.ar
     const filteredSlots = day.slots.filter((s) => s.type === mobileFilter.value)
@@ -391,7 +439,7 @@ function downloadPoster() {
   // Rows
   let ry = 360
   const rowH = 128
-  for (const day of SCHEDULE) {
+  for (const day of activeSchedule.value) {
     ctx.fillStyle = '#12100d'
     ctx.fillRect(96, ry, w - 192, rowH - 18)
     ctx.strokeStyle = 'rgba(255, 250, 250,0.08)'

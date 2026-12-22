@@ -59,7 +59,7 @@ defineProps({
 
         <a
           class="social-circle btn-magnetic"
-          href="https://www.youtube.com/watch?v=z-18H6qlFbY"
+          :href="gymInfo.links?.youtube || 'https://www.youtube.com/watch?v=z-18H6qlFbY'"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="YouTube"

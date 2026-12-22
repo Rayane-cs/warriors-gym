@@ -7,6 +7,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://YOUR_BACKEND_VERCEL_PROJECT.vercel.app/api/$1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -53,6 +57,10 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; connect-src 'self' https://erhzygebjkbxwdhfedit.supabase.co wss://erhzygebjkbxwdhfedit.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
         }
       ]
     }
