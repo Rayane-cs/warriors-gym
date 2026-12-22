@@ -175,8 +175,8 @@ function handleNavLeave() {
 
 // Interruptible animated number counters (real public gym data)
 const statsRef = ref(null)
-const ratingScore = Number(gymInfo.rating.score) || 4.4
-const ratingReviews = Number(gymInfo.rating.reviews) || 9
+const ratingScore = Number(staticGymInfo.rating.score) || 4.4
+const ratingReviews = Number(staticGymInfo.rating.reviews) || 9
 const ratingCounter = useAnimatedCounter(ratingScore, 1050, 1)
 const reviewsCounter = useAnimatedCounter(ratingReviews, 900, 0)
 const hoursCounter = useAnimatedCounter(15, 950, 0)
