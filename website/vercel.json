@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://YOUR_BACKEND_VERCEL_PROJECT.vercel.app/api/$1"
+      "destination": "https://warriors-gym-backend.vercel.app/api/$1"
     },
     {
       "source": "/(.*)",
