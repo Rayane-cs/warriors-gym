@@ -84,6 +84,13 @@ def _handle_unexpected_error(_err: Any):
     return resp, 500
 
 
+@app.get("/")
+def root():
+    resp = jsonify({"service": "warriors-gym-api", "ok": True})
+    resp.headers["Cache-Control"] = NO_STORE_HEADER
+    return resp, 200
+
+
 @app.get("/api/health")
 def health():
     resp = jsonify({"ok": True})
