@@ -14,6 +14,10 @@ const props = defineProps({
   labels: {
     type: Object,
     required: true
+  },
+  studentMinPrice: {
+    type: Number,
+    default: 2200
   }
 })
 
@@ -49,7 +53,7 @@ function startCounters() {
   rafId = window.requestAnimationFrame(tick)
 }
 
-const studentDisplay = computed(() => Math.round(2200 * progress.value).toLocaleString('en-US'))
+const studentDisplay = computed(() => Math.round((props.studentMinPrice || 2200) * progress.value).toLocaleString('en-US'))
 const distanceDisplay = computed(() => Math.round(1 * progress.value))
 const ratingDisplay = computed(() => (4.4 * progress.value).toFixed(1))
 

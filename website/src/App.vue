@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
-import { gymInfo } from './data/gymInfo.js'
+import { gymInfo as staticGymInfo } from './data/gymInfo.js'
+import { DEFAULT_CONTENT } from './data/defaultContent.js'
 import { SUPPORTED_LANGS, translations } from './data/translations.js'
 import {
   useAnimatedCounter,
@@ -26,6 +27,50 @@ const pricingSectionRef = ref(null)
 const pricingSectionReady = ref(false)
 let hoursObserver = null
 let pricingObserver = null
+
+// Live content from /api/content with silent fallback to gymInfo.js / DEFAULT_CONTENT
+const liveContent = ref(DEFAULT_CONTENT)
+
+const gymInfo = computed(() => {
+  const info = liveContent.value?.gymInfo || DEFAULT_CONTENT.gymInfo
+  const lang = currentLang.value || 'en'
+  const pickLang = (val, fallback) =>
+    val && typeof val === 'object' ? val[lang] || val.en || val.fr || fallback : val || fallback
+  return {
+    ...staticGymInfo,
+    address: pickLang(info.address, staticGymInfo.address),
+    landmark: pickLang(info.landmark, staticGymInfo.landmark),
+    phoneDisplay: info.phoneDisplay || staticGymInfo.phoneDisplay,
+    phoneHref: info.phoneHref || staticGymInfo.phoneHref,
+    whatsappHref: info.whatsappHref ?? staticGymInfo.whatsappHref,
+    links: {
+      ...staticGymInfo.links,
+      maps: info.mapsUrl ?? staticGymInfo.links.maps,
+      instagram: info.instagramUrl ?? staticGymInfo.links.instagram,
+      facebook: info.facebookUrl ?? staticGymInfo.links.facebook,
+      youtube: info.youtubeUrl || 'https://www.youtube.com/watch?v=z-18H6qlFbY'
+    }
+  }
+})
+
+const studentMinPrice = computed(() => {
+  const list = liveContent.value?.plans
+  if (!Array.isArray(list) || !list.length) return 2200
+  return Math.min(...list.map((p) => Number(p.student) || Infinity))
+})
+
+async function fetchLiveContent() {
+  try {
+    const res = await fetch('/api/content', { headers: { Accept: 'application/json' } })
+    if (!res.ok) return
+    const data = await res.json()
+    if (data && Array.isArray(data.hours) && data.hours.length === 7 && Array.isArray(data.plans) && data.gymInfo) {
+      liveContent.value = data
+    }
+  } catch {
+    // Keep static gymInfo.js fallback silently
+  }
+}
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -501,6 +546,7 @@ onMounted(() => {
   applyDocumentLang(currentLang.value)
   lastScrollY = window.scrollY || 0
   handleNavScroll()
+  fetchLiveContent()
   setupScrollReveals()
   setupStatsObserver()
   if (window.location.hash === '#horaires' || !('IntersectionObserver' in window) || !hoursSectionRef.value) {
@@ -575,7 +621,7 @@ onBeforeUnmount(() => {
   if (pricingObserver) pricingObserver.disconnect()
 })
 
-const mapEmbedUrl = `https://maps.google.com/maps?q=${gymInfo.coordinates.lat},${gymInfo.coordinates.lng}&z=16&output=embed`
+const mapEmbedUrl = `https://maps.google.com/maps?q=${staticGymInfo.coordinates.lat},${staticGymInfo.coordinates.lng}&z=16&output=embed`
 </script>
 
 <template>
@@ -840,7 +886,12 @@ const mapEmbedUrl = `https://maps.google.com/maps?q=${gymInfo.coordinates.lat},$
 
     <section id="apropos" class="section section-alt">
       <div class="container">
-        <AboutSection :lang="currentLang" :about="t.about" :labels="uiLabels" />
+        <AboutSection
+          :lang="currentLang"
+          :about="t.about"
+          :labels="uiLabels"
+          :student-min-price="studentMinPrice"
+        />
       </div>
     </section>
 
@@ -853,6 +904,7 @@ const mapEmbedUrl = `https://maps.google.com/maps?q=${gymInfo.coordinates.lat},$
           :lang="currentLang"
           :hours="t.hours"
           :phone-href="gymInfo.phoneHref"
+          :schedule="liveContent.hours"
         />
         <div v-else class="hours-skeleton" aria-hidden="true"></div>
       </div>
@@ -865,6 +917,8 @@ const mapEmbedUrl = `https://maps.google.com/maps?q=${gymInfo.coordinates.lat},$
           :lang="currentLang"
           :phone-href="gymInfo.phoneHref"
           :whatsapp-href="gymInfo.whatsappHref"
+          :plans="liveContent.plans"
+          :registration-fee="liveContent.registrationFee"
         />
         <div v-else class="hours-skeleton" aria-hidden="true"></div>
       </div>
