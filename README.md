@@ -8,7 +8,7 @@
 
 <br />
 
-<img src="./assets/branding/tech-badges.svg" alt="Vue 3.5 · Vite 6.4 · Vercel · EN FR AR RTL · MIT License" width="82%" />
+<img src="./assets/branding/tech-badges.svg" alt="Vue 3.5 · Vite 6.4 · Vercel · EN FR AR RTL · All Rights Reserved" width="82%" />
 
 <br />
 
@@ -188,5 +188,5 @@ For more details, see [`docs/vercel-deployment.md`](./docs/vercel-deployment.md)
 Client-sensitive folders (`billing/`, `contracts/`, `licenses/`, `client-notes/`, and `assets/raw/`) as well as PowerShell cache artifacts (`Microsoft/`) are excluded via `.gitignore` and must never be pushed to GitHub.
 
 <div align="center">
-  <sub>© Warriors Gym — Ouled Fares, Chlef · Licensed under the <a href="./LICENSE">MIT License</a></sub>
+  <sub>© Warriors Gym — Ouled Fares, Chlef · <a href="./LICENSE">All Rights Reserved</a></sub>
 </div>
