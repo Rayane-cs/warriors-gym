@@ -63,3 +63,6 @@ desktop.ini
 *.swp
 *.swo
 Microsoft/
+
+# Security review / pentest reports
+docs/security/
