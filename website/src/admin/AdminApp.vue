@@ -2026,17 +2026,18 @@ onBeforeUnmount(() => {
 /* ===== Warriors Gym Athletic Command Console Tokens ===== */
 .console-root {
   --surface-rail: #0c0a08;
-  --surface-panel: #14120e;
+  --surface-panel: linear-gradient(165deg, rgba(22, 19, 15, 0.96) 0%, rgba(16, 14, 11, 0.98) 65%, rgba(11, 10, 8, 1) 100%);
+  --surface-panel-gold: linear-gradient(165deg, rgba(28, 23, 12, 0.92), rgba(16, 14, 10, 0.98));
   --surface-input: #1b1813;
-  --hairline: #26221b;
-  --hairline-strong: #353026;
+  --hairline: rgba(255, 250, 250, 0.09);
+  --hairline-strong: rgba(255, 250, 250, 0.16);
   --ok: #4fc08d;
   --ok-text: #8cebbd;
   --danger: #e05a65;
   --danger-text: #ff9ba3;
   --men: #5eb3ff;
   --women: #ff8ac0;
-  --radius-crisp: 8px;
+  --radius-crisp: 14px;
   --radius-input: 8px;
   --gold-top-line: linear-gradient(90deg, transparent, rgba(255, 204, 3, 0.7), transparent);
 
@@ -3141,7 +3142,9 @@ select:focus {
 }
 
 .plan-plate.is-best {
-  border-color: var(--gold-line);
+  background: var(--surface-panel-gold);
+  border-color: rgba(255, 204, 3, 0.72);
+  box-shadow: 0 0 32px rgba(255, 204, 3, 0.14);
 }
 
 .plan-plate.is-best::before {
