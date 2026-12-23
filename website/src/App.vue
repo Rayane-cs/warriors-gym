@@ -59,16 +59,54 @@ const studentMinPrice = computed(() => {
   return Math.min(...list.map((p) => Number(p.student) || Infinity))
 })
 
+const CONTENT_POLL_MS = 10_000
+let contentPollTimer = null
+let contentFetchInFlight = false
+
 async function fetchLiveContent() {
+  if (contentFetchInFlight) return
+  contentFetchInFlight = true
   try {
-    const res = await fetch('/api/content', { headers: { Accept: 'application/json' } })
+    const res = await fetch('/api/content', { headers: { Accept: 'application/json' }, cache: 'no-store' })
     if (!res.ok) return
     const data = await res.json()
     if (data && Array.isArray(data.hours) && data.hours.length === 7 && Array.isArray(data.plans) && data.gymInfo) {
-      liveContent.value = data
+      const c = liveContent.value
+      const same = c && c.version !== undefined && data.version !== undefined && c.version === data.version && c.updatedAt === data.updatedAt
+      if (!same) liveContent.value = data
     }
   } catch {
     // Keep static gymInfo.js fallback silently
+  } finally {
+    contentFetchInFlight = false
+  }
+}
+
+function handleVisibilityChange() {
+  if (document.visibilityState === 'visible') {
+    fetchLiveContent()
+    startContentPolling()
+  } else {
+    stopContentPolling()
+  }
+}
+
+function handleWindowFocus() {
+  fetchLiveContent()
+}
+
+function startContentPolling() {
+  stopContentPolling()
+  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
+  contentPollTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') fetchLiveContent()
+  }, CONTENT_POLL_MS)
+}
+
+function stopContentPolling() {
+  if (contentPollTimer !== null) {
+    clearInterval(contentPollTimer)
+    contentPollTimer = null
   }
 }
 
@@ -547,6 +585,7 @@ onMounted(() => {
   lastScrollY = window.scrollY || 0
   handleNavScroll()
   fetchLiveContent()
+  startContentPolling()
   setupScrollReveals()
   setupStatsObserver()
   if (window.location.hash === '#horaires' || !('IntersectionObserver' in window) || !hoursSectionRef.value) {
@@ -600,6 +639,8 @@ onMounted(() => {
   window.addEventListener('resize', updateActiveNavIndicator, { passive: true })
   window.addEventListener('wheel', cancelScrollAnim, { passive: true })
   window.addEventListener('touchstart', cancelScrollAnim, { passive: true })
+  window.addEventListener('focus', handleWindowFocus)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
   document.addEventListener('click', handleAnchorClick, true)
   document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
@@ -607,11 +648,14 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   cancelScrollAnim()
+  stopContentPolling()
   if (undoTimer) clearTimeout(undoTimer)
   window.removeEventListener('scroll', handleNavScroll)
   window.removeEventListener('resize', updateActiveNavIndicator)
   window.removeEventListener('wheel', cancelScrollAnim)
   window.removeEventListener('touchstart', cancelScrollAnim)
+  window.removeEventListener('focus', handleWindowFocus)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   document.removeEventListener('click', handleAnchorClick, true)
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
