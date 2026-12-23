@@ -120,9 +120,9 @@ export const adminTranslations = {
     },
     toasts: {
       saving: 'Saving changes…',
-      saved: 'Changes saved. The live website can take about 5 minutes to update.',
+      saved: 'Changes saved. The live website can take about 10 seconds to update.',
       failed: 'Could not save changes. Check your connection and try again.',
-      undone: 'Previous version restored. The live website can take about 5 minutes to update.',
+      undone: 'Previous version restored. The live website can take about 10 seconds to update.',
       sessionExpired: 'Your session expired. Please sign in again to continue.',
       offline: 'You are offline. Reconnect to save or undo changes.',
       loadedFallback: 'Could not reach the API — loaded default values.'
@@ -165,7 +165,7 @@ export const adminTranslations = {
         {
           target: 'save',
           title: 'Save Changes',
-          body: 'Publish your edits. The live site updates within about 5 minutes.'
+          body: 'Publish your edits. The live site updates within about 10 seconds.'
         },
         {
           target: 'undo',
@@ -306,9 +306,9 @@ export const adminTranslations = {
     },
     toasts: {
       saving: 'Enregistrement en cours…',
-      saved: 'Modifications enregistrées. Le site public peut prendre environ 5 minutes pour se mettre à jour.',
+      saved: 'Modifications enregistrées. Le site public peut prendre environ 10 seconds pour se mettre à jour.',
       failed: 'Impossible d’enregistrer. Vérifiez votre connexion et réessayez.',
-      undone: 'Version précédente restaurée. Le site public peut prendre environ 5 minutes pour se mettre à jour.',
+      undone: 'Version précédente restaurée. Le site public peut prendre environ 10 seconds pour se mettre à jour.',
       sessionExpired: 'Votre session a expiré. Reconnectez-vous pour continuer.',
       offline: 'Vous êtes hors ligne. Reconnectez-vous pour enregistrer ou annuler.',
       loadedFallback: 'API inaccessible — valeurs par défaut chargées.'
@@ -351,7 +351,7 @@ export const adminTranslations = {
         {
           target: 'save',
           title: 'Enregistrer',
-          body: 'Publiez vos changements. Le site se met à jour en environ 5 minutes.'
+          body: 'Publiez vos changements. Le site se met à jour en environ 10 seconds.'
         },
         {
           target: 'undo',
@@ -492,9 +492,9 @@ export const adminTranslations = {
     },
     toasts: {
       saving: 'جارٍ حفظ التغييرات…',
-      saved: 'تم حفظ التغييرات. قد يستغرق تحديث الموقع حوالي 5 دقائق.',
+      saved: 'تم حفظ التغييرات. قد يستغرق تحديث الموقع حوالي 10 ثوانٍ.',
       failed: 'تعذر حفظ التغييرات. تحقق من اتصالك وأعد المحاولة.',
-      undone: 'تمت استعادة النسخة السابقة. قد يستغرق تحديث الموقع حوالي 5 دقائق.',
+      undone: 'تمت استعادة النسخة السابقة. قد يستغرق تحديث الموقع حوالي 10 ثوانٍ.',
       sessionExpired: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا.',
       offline: 'أنت غير متصل بالإنترنت. أعد الاتصال للحفظ أو التراجع.',
       loadedFallback: 'تعذر الوصول إلى الخادم — تم تحميل القيم الافتراضية.'
@@ -537,7 +537,7 @@ export const adminTranslations = {
         {
           target: 'save',
           title: 'حفظ التغييرات',
-          body: 'انشر تعديلاتك. يظهر التحديث في الموقع خلال حوالي 5 دقائق.'
+          body: 'انشر تعديلاتك. يظهر التحديث في الموقع خلال حوالي 10 ثوانٍ.'
         },
         {
           target: 'undo',
