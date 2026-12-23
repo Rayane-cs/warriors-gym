@@ -144,6 +144,14 @@ export const adminTranslations = {
       offline: 'You are offline. Reconnect to save or undo changes.',
       loadedFallback: 'Could not reach the API — loaded default values.'
     },
+    errors: {
+      invalidCredentials: 'Incorrect email or password. Please try again.',
+      tooManyAttempts: 'Too many attempts. Please wait a few minutes and try again.',
+      invalidMfaCode: "That code didn't work. Check your authenticator app and try again.",
+      mfaSetupFailed: 'Could not start two-factor setup. Please try again.',
+      accessDenied: 'You do not have permission to perform this action.',
+      unexpected: 'Something went wrong. Please try again in a moment.'
+    },
     confirmations: {
       removeSlotTitle: 'Remove this time slot?',
       removeSlotBody: 'This removes the selected session window from your draft. You can undo before saving.',
@@ -347,6 +355,14 @@ export const adminTranslations = {
       offline: 'Vous êtes hors ligne. Reconnectez-vous pour enregistrer ou annuler.',
       loadedFallback: 'API inaccessible — valeurs par défaut chargées.'
     },
+    errors: {
+      invalidCredentials: 'E-mail ou mot de passe incorrect. Veuillez réessayer.',
+      tooManyAttempts: 'Trop de tentatives. Veuillez patienter quelques minutes et réessayer.',
+      invalidMfaCode: 'Ce code n’a pas fonctionné. Vérifiez votre application d’authentification et réessayez.',
+      mfaSetupFailed: 'Impossible de démarrer la double authentification. Veuillez réessayer.',
+      accessDenied: 'Vous n’avez pas l’autorisation d’effectuer cette action.',
+      unexpected: 'Une erreur est survenue. Veuillez réessayer dans un instant.'
+    },
     confirmations: {
       removeSlotTitle: 'Supprimer ce créneau ?',
       removeSlotBody: 'Ce créneau sera retiré de votre brouillon.',
@@ -549,6 +565,14 @@ export const adminTranslations = {
       sessionExpired: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجددًا.',
       offline: 'أنت غير متصل بالإنترنت. أعد الاتصال للحفظ أو التراجع.',
       loadedFallback: 'تعذر الوصول إلى الخادم — تم تحميل القيم الافتراضية.'
+    },
+    errors: {
+      invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مجددًا.',
+      tooManyAttempts: 'محاولات كثيرة جدًا. يرجى الانتظار بضع دقائق ثم المحاولة مجددًا.',
+      invalidMfaCode: 'الرمز غير صحيح. تحقق من تطبيق المصادقة وأعد المحاولة.',
+      mfaSetupFailed: 'تعذر بدء إعداد التحقق بخطوتين. يرجى المحاولة مجددًا.',
+      accessDenied: 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
+      unexpected: 'حدث خطأ ما. يرجى المحاولة مرة أخرى بعد قليل.'
     },
     confirmations: {
       removeSlotTitle: 'حذف هذه الحصة؟',

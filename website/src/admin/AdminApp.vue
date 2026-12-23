@@ -549,6 +549,33 @@ watch(helpOpen, async (val, oldVal) => {
   }
 })
 
+function mapAuthError(err, context = 'login') {
+  console.error('[admin:auth]', context, err)
+  if (!isOnline.value) return t.value.toasts.offline
+  const status = err?.status || 0
+  const msg = String(err?.message || '').toLowerCase()
+  if (status === 429 || msg.includes('rate limit') || msg.includes('too many')) {
+    return t.value.errors.tooManyAttempts
+  }
+  if (context === 'login' && (status === 400 || msg.includes('invalid login') || msg.includes('credentials'))) {
+    return t.value.errors.invalidCredentials
+  }
+  if (context === 'mfa-verify') return t.value.errors.invalidMfaCode
+  if (context === 'mfa-enroll') return t.value.errors.mfaSetupFailed
+  if (status === 401 || msg.includes('expired')) return t.value.toasts.sessionExpired
+  return t.value.errors.unexpected
+}
+
+function mapApiError(status, context, details) {
+  console.error('[admin:api]', context, { status, details })
+  if (!isOnline.value) return t.value.toasts.offline
+  if (status === 429) return t.value.errors.tooManyAttempts
+  if (status === 403) return t.value.errors.accessDenied
+  if (status === 422) return t.value.validation.fixErrorsBeforeSave
+  if (status === 401) return t.value.toasts.sessionExpired
+  return t.value.errors.unexpected
+}
+
 // ---------- Auth flows ----------
 async function handleSessionExpired() {
   pushToast({ type: 'error', message: t.value.toasts.sessionExpired, duration: 0 })
@@ -618,11 +645,13 @@ async function handleLogin() {
       password: password.value
     })
     if (error) {
-      authError.value = error.message
+      authError.value = mapAuthError(error, 'login')
       return
     }
     password.value = ''
     await syncSessionState()
+  } catch (err) {
+    authError.value = mapAuthError(err, 'login')
   } finally {
     authBusy.value = false
   }
@@ -641,11 +670,18 @@ async function handlePasswordReset() {
     })
     if (r.status === 429) {
       const d = await r.json().catch(() => ({}))
-      authError.value = d.error || t.value.resetRateLimited
+      console.error('[admin:api] forgot-password', { status: r.status, details: d })
+      authError.value = t.value.resetRateLimited
+      return
+    }
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}))
+      authError.value = mapApiError(r.status, 'forgot-password', d)
       return
     }
     authMessage.value = t.value.resetSent
-  } catch {
+  } catch (err) {
+    console.error('[admin:api] forgot-password', err)
     authError.value = t.value.toasts.offline
   } finally {
     authBusy.value = false
@@ -661,12 +697,14 @@ async function startMfaEnroll() {
       friendlyName: 'Warriors Gym Owner'
     })
     if (error) {
-      authError.value = error.message
+      authError.value = mapAuthError(error, 'mfa-enroll')
       return
     }
     mfaFactorId.value = data.id
     mfaQrCode.value = data.totp.qr_code
     mfaSecret.value = data.totp.secret
+  } catch (err) {
+    authError.value = mapAuthError(err, 'mfa-enroll')
   } finally {
     authBusy.value = false
   }
@@ -681,13 +719,15 @@ async function verifyTotp() {
       code: mfaCode.value.replace(/\s+/g, '')
     })
     if (error) {
-      authError.value = error.message
+      authError.value = mapAuthError(error, 'mfa-verify')
       return
     }
     mfaCode.value = ''
     mfaQrCode.value = ''
     mfaSecret.value = ''
     await syncSessionState()
+  } catch (err) {
+    authError.value = mapAuthError(err, 'mfa-verify')
   } finally {
     authBusy.value = false
   }
@@ -750,7 +790,8 @@ async function loadContent() {
     lastSavedData.value = clean
     lastSavedSnapshot.value = JSON.stringify(clean)
     lastUpdated.value = data.updatedAt || ''
-  } catch {
+  } catch (err) {
+    console.error('[admin:api] loadContent', err)
     form.value = hydrateForm(DEFAULT_CONTENT)
     const clean = payloadForApi(form.value)
     lastSavedData.value = clean
@@ -775,7 +816,8 @@ async function loadHistory() {
     if (!res.ok) return
     const data = await res.json()
     historyList.value = Array.isArray(data.history) ? data.history : []
-  } catch {
+  } catch (err) {
+    console.error('[admin:api] loadHistory', err)
     historyList.value = []
   }
 }
@@ -823,7 +865,7 @@ async function handleSave() {
     if (!res.ok) {
       pushToast({
         type: 'error',
-        message: body.error || t.value.toasts.failed,
+        message: mapApiError(res.status, 'save', body),
         retryable: true,
         duration: 8000
       })
@@ -843,7 +885,8 @@ async function handleSave() {
 
     pushToast({ type: 'ok', message: t.value.toasts.saved, duration: 6500 })
     await loadHistory()
-  } catch {
+  } catch (err) {
+    console.error('[admin:api] save', err)
     dismissToast(savingId)
     pushToast({ type: 'error', message: t.value.toasts.failed, retryable: true, duration: 8000 })
   } finally {
@@ -886,7 +929,7 @@ async function performUndo() {
     }
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
-      pushToast({ type: 'error', message: body.error || t.value.toasts.failed, duration: 6000 })
+      pushToast({ type: 'error', message: mapApiError(res.status, 'undo', body), duration: 6000 })
       return
     }
     form.value = hydrateForm(body)
@@ -896,7 +939,8 @@ async function performUndo() {
     lastUpdated.value = body.updatedAt || new Date().toISOString()
     pushToast({ type: 'ok', message: t.value.toasts.undone, duration: 6500 })
     await loadHistory()
-  } catch {
+  } catch (err) {
+    console.error('[admin:api] undo', err)
     pushToast({ type: 'error', message: t.value.toasts.failed, duration: 6000 })
   } finally {
     undoBusy.value = false
