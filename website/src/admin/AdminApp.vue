@@ -30,22 +30,15 @@ const t = computed(() => adminTranslations[lang.value] || adminTranslations.en)
 const isRtl = computed(() => lang.value === 'ar')
 const diffArrow = computed(() => (isRtl.value ? '←' : '→'))
 
-// Auth state (login / 2FA / security rules preserved)
+// Auth state
 const authLoading = ref(true)
 const session = ref(null)
-const aal = ref('aal1')
-const viewMode = ref('login') // 'login' | 'reset' | 'mfa-enroll' | 'mfa-verify' | 'dashboard'
+const viewMode = ref('login') // 'login' | 'reset' | 'dashboard'
 const email = ref('')
 const password = ref('')
 const authBusy = ref(false)
 const authError = ref('')
 const authMessage = ref('')
-
-// MFA state
-const mfaFactorId = ref('')
-const mfaQrCode = ref('')
-const mfaSecret = ref('')
-const mfaCode = ref('')
 
 // Editor state
 const activeTab = ref('hours') // 'hours' | 'plans' | 'info' | 'preview'
@@ -583,11 +576,6 @@ async function handleSessionExpired() {
     await supabase.auth.signOut().catch(() => {})
   }
   session.value = null
-  aal.value = 'aal1'
-  mfaFactorId.value = ''
-  mfaQrCode.value = ''
-  mfaSecret.value = ''
-  mfaCode.value = ''
   helpOpen.value = false
   tourOpen.value = false
   confirmDialog.value = null
@@ -603,36 +591,18 @@ async function syncSessionState() {
   session.value = data?.session || null
 
   if (!session.value) {
-    aal.value = 'aal1'
     viewMode.value = 'login'
     authLoading.value = false
     return
   }
 
-  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-  aal.value = aalData?.currentLevel || 'aal1'
-
-  if (aal.value === 'aal2') {
-    viewMode.value = 'dashboard'
-    authLoading.value = false
-    await Promise.all([loadContent(), loadHistory()])
-    if (!localStorage.getItem(TOUR_KEY) && viewMode.value === 'dashboard') {
-      tourStep.value = 0
-      tourOpen.value = true
-    }
-    return
-  }
-
-  const { data: factorsData } = await supabase.auth.mfa.listFactors()
-  const verifiedTotp = (factorsData?.totp || []).find((f) => f.status === 'verified')
-
-  if (verifiedTotp) {
-    mfaFactorId.value = verifiedTotp.id
-    viewMode.value = 'mfa-verify'
-  } else {
-    viewMode.value = 'mfa-enroll'
-  }
+  viewMode.value = 'dashboard'
   authLoading.value = false
+  await Promise.all([loadContent(), loadHistory()])
+  if (!localStorage.getItem(TOUR_KEY) && viewMode.value === 'dashboard') {
+    tourStep.value = 0
+    tourOpen.value = true
+  }
 }
 
 async function handleLogin() {
@@ -688,51 +658,6 @@ async function handlePasswordReset() {
   }
 }
 
-async function startMfaEnroll() {
-  authError.value = ''
-  authBusy.value = true
-  try {
-    const { data, error } = await supabase.auth.mfa.enroll({
-      factorType: 'totp',
-      friendlyName: 'Warriors Gym Owner'
-    })
-    if (error) {
-      authError.value = mapAuthError(error, 'mfa-enroll')
-      return
-    }
-    mfaFactorId.value = data.id
-    mfaQrCode.value = data.totp.qr_code
-    mfaSecret.value = data.totp.secret
-  } catch (err) {
-    authError.value = mapAuthError(err, 'mfa-enroll')
-  } finally {
-    authBusy.value = false
-  }
-}
-
-async function verifyTotp() {
-  authError.value = ''
-  authBusy.value = true
-  try {
-    const { error } = await supabase.auth.mfa.challengeAndVerify({
-      factorId: mfaFactorId.value,
-      code: mfaCode.value.replace(/\s+/g, '')
-    })
-    if (error) {
-      authError.value = mapAuthError(error, 'mfa-verify')
-      return
-    }
-    mfaCode.value = ''
-    mfaQrCode.value = ''
-    mfaSecret.value = ''
-    await syncSessionState()
-  } catch (err) {
-    authError.value = mapAuthError(err, 'mfa-verify')
-  } finally {
-    authBusy.value = false
-  }
-}
-
 function requestLogout() {
   if (hasUnsavedChanges.value) {
     confirmDialog.value = {
@@ -765,11 +690,6 @@ async function performLogout() {
   if (!supabase) return
   await supabase.auth.signOut()
   session.value = null
-  aal.value = 'aal1'
-  mfaFactorId.value = ''
-  mfaQrCode.value = ''
-  mfaSecret.value = ''
-  mfaCode.value = ''
   helpOpen.value = false
   tourOpen.value = false
   viewMode.value = 'login'
@@ -823,7 +743,7 @@ async function loadHistory() {
 }
 
 async function handleSave() {
-  if (!supabase || aal.value !== 'aal2') return
+  if (!supabase || !session.value) return
   if (!isOnline.value) {
     pushToast({ type: 'error', message: t.value.toasts.offline, retryable: true, duration: 6000 })
     return
@@ -895,7 +815,7 @@ async function handleSave() {
 }
 
 function requestUndo() {
-  if (!supabase || aal.value !== 'aal2' || !historyList.value.length) return
+  if (!supabase || !session.value || !historyList.value.length) return
   confirmDialog.value = {
     title: t.value.confirmations.undoTitle,
     body: t.value.confirmations.undoBody,
@@ -1244,76 +1164,6 @@ onBeforeUnmount(() => {
                 </button>
               </form>
             </section>
-
-            <!-- MFA Enroll -->
-            <section v-else-if="viewMode === 'mfa-enroll'" class="stack">
-              <div>
-                <p class="kicker">2FA</p>
-                <h1>{{ t.mfaEnrollTitle }}</h1>
-              </div>
-              <p class="muted">{{ t.mfaEnrollSub }}</p>
-              <div v-if="!mfaQrCode" class="stack">
-                <p v-if="authError" class="alert alert-error" role="alert">{{ authError }}</p>
-                <button type="button" class="btn-primary btn-full" :disabled="authBusy" @click="startMfaEnroll">
-                  <span v-if="authBusy" class="btn-spinner" aria-hidden="true"></span>
-                  <span>{{ t.enrollStart }}</span>
-                </button>
-              </div>
-              <form v-else class="stack" @submit.prevent="verifyTotp">
-                <div class="qr-box">
-                  <img :src="mfaQrCode" alt="TOTP QR Code" />
-                </div>
-                <p class="secret-box">
-                  <span class="field-hint">{{ t.mfaManualKey }}</span>
-                  <code>{{ mfaSecret }}</code>
-                </p>
-                <label class="field">
-                  <span>{{ t.mfaCode }}</span>
-                  <input
-                    v-model="mfaCode"
-                    type="text"
-                    inputmode="numeric"
-                    maxlength="8"
-                    autocomplete="one-time-code"
-                    class="code-input tabular"
-                    required
-                  />
-                </label>
-                <p v-if="authError" class="alert alert-error" role="alert">{{ authError }}</p>
-                <button type="submit" class="btn-primary btn-full" :disabled="authBusy">
-                  <span v-if="authBusy" class="btn-spinner" aria-hidden="true"></span>
-                  <span>{{ authBusy ? t.verifying : t.verifyCode }}</span>
-                </button>
-              </form>
-            </section>
-
-            <!-- MFA Verify -->
-            <section v-else-if="viewMode === 'mfa-verify'" class="stack">
-              <div>
-                <p class="kicker">2FA</p>
-                <h1>{{ t.mfaVerifyTitle }}</h1>
-              </div>
-              <p class="muted">{{ t.mfaVerifySub }}</p>
-              <form class="stack" @submit.prevent="verifyTotp">
-                <label class="field">
-                  <span>{{ t.mfaCode }}</span>
-                  <input
-                    v-model="mfaCode"
-                    type="text"
-                    inputmode="numeric"
-                    maxlength="8"
-                    autocomplete="one-time-code"
-                    class="code-input tabular"
-                    required
-                  />
-                </label>
-                <p v-if="authError" class="alert alert-error" role="alert">{{ authError }}</p>
-                <button type="submit" class="btn-primary btn-full" :disabled="authBusy">
-                  <span v-if="authBusy" class="btn-spinner" aria-hidden="true"></span>
-                  <span>{{ authBusy ? t.verifying : t.verifyCode }}</span>
-                </button>
-              </form>
-            </section>
           </div>
         </div>
       </main>
@@ -1381,7 +1231,6 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="rail-footer">
-          <div class="badge-aal2">● {{ t.aal2Badge }}</div>
           <div class="lang-switch" role="group" :aria-label="t.languageAria">
             <button
               v-for="code in ADMIN_LANGS"

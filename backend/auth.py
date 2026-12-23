@@ -1,4 +1,4 @@
-"""Supabase JWT verification (JWKS signature, expiry, issuer, owner ID, and aal2)."""
+"""Supabase JWT verification (JWKS signature, expiry, issuer, and owner ID)."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def verify_owner_jwt(
     owner_user_id: str,
     jwks_client: Any = None,
 ) -> dict[str, Any]:
-    """Verify JWT signature, expiry, issuer, audience, owner sub, and aal2 claim."""
+    """Verify JWT signature, expiry, issuer, audience, and owner sub claim."""
     if not supabase_url or not owner_user_id:
         raise AuthError("Server authentication is not configured.", 500)
 
@@ -71,8 +71,5 @@ def verify_owner_jwt(
 
     if str(claims.get("sub", "")) != str(owner_user_id):
         raise AuthError("Access denied.", 403)
-
-    if claims.get("aal") != "aal2":
-        raise AuthError("Two-factor authentication is required.", 403)
 
     return claims
