@@ -1407,90 +1407,94 @@ onBeforeUnmount(() => {
           </div>
 
           <Transition v-else name="tab-panel" mode="out-in">
-            <!-- HOURS TAB: 7-Day Schedule Ledger -->
+            <!-- HOURS TAB: 7-Day Card Grid -->
             <div
               v-if="activeTab === 'hours'"
               id="panel-hours"
               key="hours"
               role="tabpanel"
               aria-labelledby="tab-hours"
-              class="ledger"
+              class="stack-lg"
             >
-              <p class="ledger-hint">{{ t.hints.closedDay }}</p>
+              <p class="hours-hint">{{ t.hints.closedDay }}</p>
 
-              <div v-for="day in form.hours" :key="day.key" class="ledger-row">
-                <div class="ledger-day">
-                  <span class="day-code">{{ day.key.toUpperCase() }}</span>
-                  <h2>{{ DAY_LABELS[day.key]?.[lang] || day.key }}</h2>
-                  <div class="day-toggles">
-                    <label class="toggle">
-                      <input v-model="day.menClosed" type="checkbox" @change="onMenClosedToggle(day)" />
-                      <span>{{ t.menClosed }}</span>
-                    </label>
-                    <label class="toggle">
-                      <input v-model="day.womenClosed" type="checkbox" @change="onWomenClosedToggle(day)" />
-                      <span>{{ t.womenClosed }}</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="ledger-slots">
-                  <div v-if="!day.slots.length" class="empty-day">
-                    {{ t.closedAllDay }}
-                  </div>
-
-                  <TransitionGroup v-else name="row" tag="div" class="slots-stack">
-                    <div v-for="(slot, idx) in day.slots" :key="slot._uid" class="slot-wrap">
-                      <div
-                        class="slot-row"
-                        :class="[
-                          slot.type === 'men' ? 'is-men' : 'is-women',
-                          { 'has-error': slotErrors[day.key]?.[idx] }
-                        ]"
-                      >
-                        <select v-model="slot.type" :aria-label="t.type">
-                          <option value="men" :disabled="day.menClosed">{{ t.men }}</option>
-                          <option value="women" :disabled="day.womenClosed">{{ t.women }}</option>
-                        </select>
-                        <input
-                          v-model="slot.start"
-                          type="time"
-                          :aria-label="t.start"
-                          :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
-                          required
-                        />
-                        <span class="sep" aria-hidden="true">–</span>
-                        <input
-                          v-model="slot.end"
-                          type="time"
-                          :aria-label="t.end"
-                          :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
-                          required
-                        />
-                        <button
-                          type="button"
-                          class="btn-danger-icon"
-                          :aria-label="t.removeSlotAria"
-                          @click="requestRemoveSlot(day, idx)"
-                        >
-                          ×
-                        </button>
-                      </div>
-                      <p v-if="slotErrors[day.key]?.[idx]" class="field-error" role="alert">
-                        {{ slotErrors[day.key][idx] }}
-                      </p>
+              <div class="hours-grid">
+                <article v-for="day in form.hours" :key="day.key" class="day-card">
+                  <div class="day-card-head">
+                    <h2><span class="day-code">{{ day.key.toUpperCase() }}</span> · {{ DAY_LABELS[day.key]?.[lang] || day.key }}</h2>
+                    <div class="day-toggles">
+                      <label class="switch-label">
+                        <input v-model="day.menClosed" type="checkbox" class="switch-input" @change="onMenClosedToggle(day)" />
+                        <span class="switch-track" aria-hidden="true"></span>
+                        <span>{{ t.menClosed }}</span>
+                      </label>
+                      <label class="switch-label">
+                        <input v-model="day.womenClosed" type="checkbox" class="switch-input" @change="onWomenClosedToggle(day)" />
+                        <span class="switch-track" aria-hidden="true"></span>
+                        <span>{{ t.womenClosed }}</span>
+                      </label>
                     </div>
-                  </TransitionGroup>
+                  </div>
+
+                  <div class="day-card-body">
+                    <div v-if="!day.slots.length" class="empty-day">
+                      {{ t.closedAllDay }}
+                    </div>
+
+                    <TransitionGroup v-else name="row" tag="div" class="slots-stack">
+                      <div v-for="(slot, idx) in day.slots" :key="slot._uid" class="slot-wrap">
+                        <div class="slot-row" :class="{ 'has-error': slotErrors[day.key]?.[idx] }">
+                          <select
+                            v-model="slot.type"
+                            :aria-label="t.type"
+                            class="group-select"
+                            :class="slot.type === 'men' ? 'is-men' : 'is-women'"
+                          >
+                            <option value="men" :disabled="day.menClosed">{{ t.men }}</option>
+                            <option value="women" :disabled="day.womenClosed">{{ t.women }}</option>
+                          </select>
+                          <input
+                            v-model="slot.start"
+                            type="time"
+                            class="time-input tabular"
+                            :aria-label="t.start"
+                            :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
+                            required
+                          />
+                          <span class="sep" aria-hidden="true">–</span>
+                          <input
+                            v-model="slot.end"
+                            type="time"
+                            class="time-input tabular"
+                            :aria-label="t.end"
+                            :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
+                            required
+                          />
+                          <button
+                            type="button"
+                            class="btn-danger-icon"
+                            :aria-label="t.removeSlotAria"
+                            @click="requestRemoveSlot(day, idx)"
+                          >
+                            ×
+                          </button>
+                        </div>
+                        <p v-if="slotErrors[day.key]?.[idx]" class="field-error" role="alert">
+                          {{ slotErrors[day.key][idx] }}
+                        </p>
+                      </div>
+                    </TransitionGroup>
+                  </div>
 
                   <button
                     v-if="day.slots.length < 6 && !(day.menClosed && day.womenClosed)"
                     type="button"
-                    class="btn-add"
+                    class="btn-add btn-add-full"
                     @click="addSlot(day)"
                   >
                     {{ t.addSlot }}
                   </button>
-                </div>
+                </article>
               </div>
             </div>
 
@@ -1618,8 +1622,9 @@ onBeforeUnmount(() => {
                   <p class="field-hint">{{ t.hints.studentPrice }}</p>
 
                   <div class="plate-foot">
-                    <label class="toggle">
-                      <input type="checkbox" :checked="plan.bestValue" @change="setBestValue(idx)" />
+                    <label class="switch-label">
+                      <input type="checkbox" class="switch-input" :checked="plan.bestValue" @change="setBestValue(idx)" />
+                      <span class="switch-track" aria-hidden="true"></span>
                       <span>{{ t.bestValue }}</span>
                     </label>
                     <div class="plate-metrics tabular">
@@ -2020,18 +2025,20 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ===== Warriors Gym Athletic Command Console Tokens ===== */
 .console-root {
-  --surface-rail: #0e0c09;
-  --surface-panel: #15130f;
-  --surface-input: #1c1914;
+  --surface-rail: #0c0a08;
+  --surface-panel: #14120e;
+  --surface-input: #1b1813;
   --hairline: #26221b;
-  --hairline-strong: #3a342a;
+  --hairline-strong: #353026;
   --ok: #4fc08d;
   --ok-text: #8cebbd;
   --danger: #e05a65;
   --danger-text: #ff9ba3;
   --men: #5eb3ff;
   --women: #ff8ac0;
-  --radius-crisp: 3px;
+  --radius-crisp: 8px;
+  --radius-input: 8px;
+  --gold-top-line: linear-gradient(90deg, transparent, rgba(255, 204, 3, 0.7), transparent);
 
   min-height: 100svh;
   background: var(--obsidian);
@@ -2237,18 +2244,26 @@ a:focus-visible {
 
 .btn-add {
   align-self: flex-start;
-  background: transparent;
+  background: rgba(255, 204, 3, 0.04);
   color: var(--gold);
   border: 1px dashed var(--gold-line);
-  padding: 0.42rem 0.85rem;
+  padding: 0.52rem 0.95rem;
   font-family: var(--font-accent);
-  font-size: 0.76rem;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
+.btn-add-full {
+  width: 100%;
+  align-self: stretch;
+  text-align: center;
+  margin-top: auto;
+  padding: 0.62rem 1rem;
+}
+
 .btn-add:hover {
-  background: rgba(255, 204, 3, 0.08);
+  background: rgba(255, 204, 3, 0.1);
   border-style: solid;
 }
 
@@ -2298,14 +2313,21 @@ a:focus-visible {
 .btn-danger-icon {
   background: transparent;
   color: var(--danger-text);
-  border: 1px solid rgba(224, 90, 101, 0.35);
-  width: 2.35rem;
-  height: 2.35rem;
-  font-size: 1.1rem;
+  border: 1px solid transparent;
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1.15rem;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.btn-danger-icon:hover,
+.btn-danger-icon:hover {
+  background: rgba(224, 90, 101, 0.16);
+  border-color: rgba(224, 90, 101, 0.35);
+}
+
 .btn-danger-sm:hover {
   background: rgba(224, 90, 101, 0.24);
 }
@@ -2405,24 +2427,85 @@ a:focus-visible {
 input,
 select {
   width: 100%;
+  color-scheme: dark;
   background: var(--surface-input);
   color: var(--chalk);
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-crisp);
-  padding: 0.58rem 0.72rem;
-  font-size: 0.9rem;
-  transition: border-color 150ms ease, background 150ms ease;
+  border-radius: var(--radius-input);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.88rem;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23ffcc03' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  cursor: pointer;
+}
+
+:dir(rtl) select {
+  background-position: left 0.65rem center;
+}
+
+.time-input {
+  padding: 0.48rem 0.55rem;
+  font-size: 0.84rem;
+  background: #1a1712;
+}
+
+.time-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(84%) sepia(67%) saturate(1352%) hue-rotate(356deg) brightness(102%) contrast(102%);
+  opacity: 0.9;
+}
+
+.time-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 
 input:hover,
 select:hover {
-  border-color: #524a3c;
+  border-color: #554c3d;
 }
 
 input:focus,
 select:focus {
   border-color: var(--gold);
-  background: var(--obsidian);
+  background-color: #100e0b;
+  box-shadow: 0 0 0 2px rgba(255, 204, 3, 0.14);
+}
+
+.group-select {
+  padding: 0.46rem 0.6rem;
+  padding-inline-end: 1.65rem;
+  font-family: var(--font-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.group-select.is-men {
+  background-color: rgba(94, 179, 255, 0.13);
+  border-color: rgba(94, 179, 255, 0.42);
+  color: var(--men);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%235eb3ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
+}
+
+.group-select.is-women {
+  background-color: rgba(255, 138, 192, 0.13);
+  border-color: rgba(255, 138, 192, 0.42);
+  color: var(--women);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23ff8ac0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");
+}
+
+.group-select option {
+  background: var(--surface-panel);
+  color: var(--chalk);
 }
 
 .code-input {
@@ -2457,18 +2540,70 @@ select:focus {
   pointer-events: none;
 }
 
-.toggle {
+/* Custom pill toggle switches */
+.switch-label {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  font-size: 0.78rem;
+  gap: 0.5rem;
+  font-size: 0.77rem;
   color: var(--muted);
   cursor: pointer;
+  user-select: none;
 }
 
-.toggle input {
-  width: auto;
-  accent-color: var(--gold);
+.switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.switch-track {
+  position: relative;
+  width: 2.05rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #23201a;
+  border: 1px solid #3c362c;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 50%;
+  background: #9a9386;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.switch-input:checked + .switch-track {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.switch-input:checked + .switch-track::after {
+  transform: translateX(0.88rem);
+  background: var(--obsidian);
+}
+
+:dir(rtl) .switch-input:checked + .switch-track::after {
+  transform: translateX(-0.88rem);
+}
+
+.switch-input:focus-visible + .switch-track {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.switch-input:checked ~ span:last-child {
+  color: var(--chalk);
 }
 
 .alert {
@@ -2799,7 +2934,9 @@ select:focus {
 }
 
 .workspace-content {
-  width: min(68rem, 100%);
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
   padding: 1rem 0.9rem 1.75rem;
 }
 
@@ -2835,62 +2972,78 @@ select:focus {
   outline-offset: 2px;
 }
 
-/* ===== HOURS: 7-Day Schedule Ledger ===== */
-.ledger {
-  border: 1px solid var(--hairline);
+/* ===== HOURS: 7-Day Card Grid ===== */
+.hours-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 0.55rem 0.85rem;
   background: var(--surface-panel);
+  border: 1px solid var(--hairline);
+  border-inline-start: 3px solid var(--gold);
   border-radius: var(--radius-crisp);
 }
 
-.ledger-hint {
-  padding: 0.65rem 0.95rem;
-  border-bottom: 1px solid var(--hairline);
-  font-size: 0.76rem;
-  color: var(--muted);
-  background: var(--surface-rail);
-}
-
-.ledger-row {
+.hours-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.75rem;
-  padding: 0.95rem;
+  gap: 1rem;
+}
+
+.day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem;
+  background: var(--surface-panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-crisp);
+  overflow: hidden;
+}
+
+.day-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--gold-top-line);
+}
+
+.day-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--hairline);
 }
 
-.ledger-row:last-child {
-  border-bottom: 0;
-}
-
-.ledger-day {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.day-card-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--chalk);
 }
 
 .day-code {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  letter-spacing: 0.06em;
-  line-height: 0.9;
   color: var(--gold);
 }
 
 .day-toggles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem 0.9rem;
-  margin-top: 0.15rem;
+  gap: 0.55rem 0.95rem;
 }
 
-.ledger-slots {
+.day-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.6rem;
 }
 
 .empty-day {
-  padding: 0.6rem 0.75rem;
+  padding: 0.7rem 0.8rem;
   border: 1px dashed var(--hairline-strong);
   border-radius: var(--radius-crisp);
   font-family: var(--font-accent);
@@ -2898,12 +3051,13 @@ select:focus {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+  text-align: center;
 }
 
 .slots-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.48rem;
+  gap: 0.55rem;
 }
 
 .slot-wrap {
@@ -2914,27 +3068,17 @@ select:focus {
 
 .slot-row {
   display: grid;
-  grid-template-columns: minmax(5.2rem, 1fr) minmax(0, 1.15fr) auto minmax(0, 1.15fr) auto;
-  gap: 0.35rem;
+  grid-template-columns: minmax(5.2rem, 1fr) minmax(0, 1.05fr) auto minmax(0, 1.05fr) auto;
+  gap: 0.32rem;
   align-items: center;
-  padding: 0.32rem 0.32rem 0.32rem 0.55rem;
+  padding: 0.35rem;
   background: var(--obsidian);
   border: 1px solid var(--hairline);
-  border-inline-start: 3px solid var(--hairline-strong);
-  border-radius: var(--radius-crisp);
-}
-
-.slot-row.is-men {
-  border-inline-start-color: var(--men);
-}
-
-.slot-row.is-women {
-  border-inline-start-color: var(--women);
+  border-radius: var(--radius-input);
 }
 
 .slot-row.has-error {
   border-color: var(--danger);
-  border-inline-start-color: var(--danger);
 }
 
 .sep {
@@ -2976,19 +3120,33 @@ select:focus {
 }
 
 .plan-plate {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  padding: 1rem;
+  padding: 1.05rem;
   background: var(--surface-panel);
   border: 1px solid var(--hairline);
-  border-top: 3px solid var(--hairline-strong);
   border-radius: var(--radius-crisp);
+  overflow: hidden;
+}
+
+.plan-plate::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: var(--hairline-strong);
 }
 
 .plan-plate.is-best {
-  border-top-color: var(--gold);
   border-color: var(--gold-line);
+}
+
+.plan-plate.is-best::before {
+  height: 3px;
+  background: var(--gold-top-line);
 }
 
 .plate-head {
@@ -3391,10 +3549,8 @@ select:focus {
     display: none;
   }
 
-  .ledger-row {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
+  .hours-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3441,7 +3597,11 @@ select:focus {
 
   .rail-tab.active {
     border-inline-start-color: var(--gold);
-    background: rgba(255, 204, 3, 0.08);
+    background: linear-gradient(90deg, rgba(255, 204, 3, 0.14), transparent);
+  }
+
+  :dir(rtl) .rail-tab.active {
+    background: linear-gradient(270deg, rgba(255, 204, 3, 0.14), transparent);
   }
 
   .rail-meta {
@@ -3505,6 +3665,12 @@ select:focus {
     inset-inline-end: 1.5rem;
     bottom: 1.5rem;
     margin-inline: 0;
+  }
+}
+
+@media (min-width: 78em) {
+  .hours-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
