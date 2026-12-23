@@ -1419,64 +1419,130 @@ onBeforeUnmount(() => {
               <p class="hours-hint">{{ t.hints.closedDay }}</p>
 
               <div class="hours-grid">
-                <article v-for="day in form.hours" :key="day.key" class="day-card">
+                <article
+                  v-for="day in form.hours"
+                  :key="day.key"
+                  class="day-card"
+                  :class="{ 'is-closed': day.menClosed && day.womenClosed }"
+                >
                   <div class="day-card-head">
-                    <h2><span class="day-code">{{ day.key.toUpperCase() }}</span> · {{ DAY_LABELS[day.key]?.[lang] || day.key }}</h2>
-                    <div class="day-toggles">
-                      <label class="switch-label">
-                        <input v-model="day.menClosed" type="checkbox" class="switch-input" @change="onMenClosedToggle(day)" />
-                        <span class="switch-track" aria-hidden="true"></span>
-                        <span>{{ t.menClosed }}</span>
+                    <h2>
+                      <span class="day-code">{{ day.key.toUpperCase() }}</span>
+                      <span class="day-sep" aria-hidden="true">·</span>
+                      <span>{{ DAY_LABELS[day.key]?.[lang] || day.key }}</span>
+                    </h2>
+
+                    <div class="day-groups">
+                      <label class="group-toggle-row is-men" :class="{ 'is-dimmed': day.menClosed }">
+                        <span class="group-toggle-meta">
+                          <span class="group-dot" aria-hidden="true"></span>
+                          <span class="group-toggle-name">{{ t.men }}</span>
+                          <span v-if="!day.menClosed" class="group-count tabular">
+                            {{ day.slots.filter((s) => s.type === 'men').length }}
+                          </span>
+                          <span v-else class="group-closed-badge">{{ t.menClosed }}</span>
+                        </span>
+                        <span class="switch-control">
+                          <input
+                            v-model="day.menClosed"
+                            type="checkbox"
+                            class="switch-input"
+                            :aria-label="t.menClosed"
+                            @change="onMenClosedToggle(day)"
+                          />
+                          <span class="switch-track" aria-hidden="true"></span>
+                        </span>
                       </label>
-                      <label class="switch-label">
-                        <input v-model="day.womenClosed" type="checkbox" class="switch-input" @change="onWomenClosedToggle(day)" />
-                        <span class="switch-track" aria-hidden="true"></span>
-                        <span>{{ t.womenClosed }}</span>
+
+                      <label class="group-toggle-row is-women" :class="{ 'is-dimmed': day.womenClosed }">
+                        <span class="group-toggle-meta">
+                          <span class="group-dot" aria-hidden="true"></span>
+                          <span class="group-toggle-name">{{ t.women }}</span>
+                          <span v-if="!day.womenClosed" class="group-count tabular">
+                            {{ day.slots.filter((s) => s.type === 'women').length }}
+                          </span>
+                          <span v-else class="group-closed-badge">{{ t.womenClosed }}</span>
+                        </span>
+                        <span class="switch-control">
+                          <input
+                            v-model="day.womenClosed"
+                            type="checkbox"
+                            class="switch-input"
+                            :aria-label="t.womenClosed"
+                            @change="onWomenClosedToggle(day)"
+                          />
+                          <span class="switch-track" aria-hidden="true"></span>
+                        </span>
                       </label>
                     </div>
                   </div>
 
                   <div class="day-card-body">
-                    <div v-if="!day.slots.length" class="empty-day">
+                    <div v-if="day.menClosed && day.womenClosed" class="closed-day-banner">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                      </svg>
+                      <span>{{ t.closedAllDay }}</span>
+                    </div>
+
+                    <div v-else-if="!day.slots.length" class="empty-day">
                       {{ t.closedAllDay }}
                     </div>
 
                     <TransitionGroup v-else name="row" tag="div" class="slots-stack">
                       <div v-for="(slot, idx) in day.slots" :key="slot._uid" class="slot-wrap">
-                        <div class="slot-row" :class="{ 'has-error': slotErrors[day.key]?.[idx] }">
-                          <select
-                            v-model="slot.type"
-                            :aria-label="t.type"
-                            class="group-select"
-                            :class="slot.type === 'men' ? 'is-men' : 'is-women'"
-                          >
-                            <option value="men" :disabled="day.menClosed">{{ t.men }}</option>
-                            <option value="women" :disabled="day.womenClosed">{{ t.women }}</option>
-                          </select>
-                          <input
-                            v-model="slot.start"
-                            type="time"
-                            class="time-input tabular"
-                            :aria-label="t.start"
-                            :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
-                            required
-                          />
-                          <span class="sep" aria-hidden="true">–</span>
-                          <input
-                            v-model="slot.end"
-                            type="time"
-                            class="time-input tabular"
-                            :aria-label="t.end"
-                            :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
-                            required
-                          />
+                        <div
+                          class="slot-row"
+                          :class="[
+                            slot.type === 'men' ? 'is-men' : 'is-women',
+                            { 'has-error': slotErrors[day.key]?.[idx] }
+                          ]"
+                        >
+                          <div class="slot-tag-wrap" :class="slot.type === 'men' ? 'is-men' : 'is-women'">
+                            <span class="slot-tag-label" aria-hidden="true">
+                              {{ slot.type === 'men' ? t.men : t.women }}
+                            </span>
+                            <select
+                              v-model="slot.type"
+                              :aria-label="t.type"
+                              class="slot-tag-select"
+                            >
+                              <option value="men" :disabled="day.menClosed">{{ t.men }}</option>
+                              <option value="women" :disabled="day.womenClosed">{{ t.women }}</option>
+                            </select>
+                          </div>
+
+                          <div class="slot-time-range">
+                            <input
+                              v-model="slot.start"
+                              type="time"
+                              class="slot-time-input tabular"
+                              :aria-label="t.start"
+                              :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
+                              required
+                            />
+                            <span class="sep" aria-hidden="true">–</span>
+                            <input
+                              v-model="slot.end"
+                              type="time"
+                              class="slot-time-input tabular"
+                              :aria-label="t.end"
+                              :aria-invalid="Boolean(slotErrors[day.key]?.[idx])"
+                              required
+                            />
+                          </div>
+
                           <button
                             type="button"
-                            class="btn-danger-icon"
+                            class="slot-remove-btn"
                             :aria-label="t.removeSlotAria"
                             @click="requestRemoveSlot(day, idx)"
                           >
-                            ×
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                              <line x1="6" y1="6" x2="18" y2="18" />
+                              <line x1="18" y1="6" x2="6" y2="18" />
+                            </svg>
                           </button>
                         </div>
                         <p v-if="slotErrors[day.key]?.[idx]" class="field-error" role="alert">
@@ -1486,14 +1552,18 @@ onBeforeUnmount(() => {
                     </TransitionGroup>
                   </div>
 
-                  <button
+                  <div
                     v-if="day.slots.length < 6 && !(day.menClosed && day.womenClosed)"
-                    type="button"
-                    class="btn-add btn-add-full"
-                    @click="addSlot(day)"
+                    class="day-card-foot"
                   >
-                    {{ t.addSlot }}
-                  </button>
+                    <button
+                      type="button"
+                      class="btn-add-ghost"
+                      @click="addSlot(day)"
+                    >
+                      {{ t.addSlot }}
+                    </button>
+                  </div>
                 </article>
               </div>
             </div>
@@ -2988,18 +3058,20 @@ select:focus {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
+  align-items: start;
 }
 
 .day-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.05rem;
+  gap: 0.75rem;
+  padding: 1rem;
   background: var(--surface-panel);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-crisp);
   overflow: hidden;
+  transition: border-color 180ms ease, opacity 180ms ease;
 }
 
 .day-card::before {
@@ -3009,17 +3081,28 @@ select:focus {
   top: 0;
   height: 2px;
   background: var(--gold-top-line);
+  transition: background 180ms ease;
+}
+
+.day-card.is-closed {
+  opacity: 0.72;
+  border-color: rgba(255, 250, 250, 0.06);
+}
+
+.day-card.is-closed::before {
+  background: var(--hairline-strong);
 }
 
 .day-card-head {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid var(--hairline);
 }
 
 .day-card-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
   font-family: var(--font-display);
   font-size: 1.4rem;
   letter-spacing: 0.05em;
@@ -3031,24 +3114,143 @@ select:focus {
   color: var(--gold);
 }
 
-.day-toggles {
+.day-card.is-closed .day-code {
+  color: var(--muted);
+}
+
+.day-sep {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.day-groups {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.95rem;
+  flex-direction: column;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-input);
+  background: rgba(7, 6, 4, 0.52);
+  overflow: hidden;
+}
+
+.group-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+
+.group-toggle-row + .group-toggle-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.group-toggle-row:hover {
+  background: rgba(255, 250, 250, 0.03);
+}
+
+.group-toggle-row.is-dimmed {
+  opacity: 0.58;
+}
+
+.group-toggle-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.group-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: opacity 150ms ease;
+}
+
+.group-toggle-row.is-men .group-dot {
+  background: #5eb3ff;
+  box-shadow: 0 0 8px rgba(94, 179, 255, 0.45);
+}
+
+.group-toggle-row.is-women .group-dot {
+  background: #ff8ac0;
+  box-shadow: 0 0 8px rgba(255, 138, 192, 0.45);
+}
+
+.group-toggle-row.is-dimmed .group-dot {
+  box-shadow: none;
+}
+
+.group-toggle-name {
+  font-family: var(--font-accent);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.group-toggle-row.is-dimmed .group-toggle-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.group-count {
+  font-size: 0.68rem;
+  line-height: 1;
+  padding: 0.16rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 250, 250, 0.06);
+  color: var(--muted);
+}
+
+.group-closed-badge {
+  font-size: 0.66rem;
+  line-height: 1;
+  padding: 0.16rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 204, 3, 0.1);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.switch-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .day-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.5rem;
+}
+
+.closed-day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-input);
+  background: rgba(7, 6, 4, 0.45);
+  font-family: var(--font-accent);
+  font-size: 0.74rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .empty-day {
-  padding: 0.7rem 0.8rem;
+  padding: 0.62rem 0.8rem;
   border: 1px dashed var(--hairline-strong);
-  border-radius: var(--radius-crisp);
+  border-radius: var(--radius-input);
   font-family: var(--font-accent);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -3058,33 +3260,238 @@ select:focus {
 .slots-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4rem;
 }
 
 .slot-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .slot-row {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(5.2rem, 1fr) minmax(0, 1.05fr) auto minmax(0, 1.05fr) auto;
-  gap: 0.32rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
   align-items: center;
-  padding: 0.35rem;
-  background: var(--obsidian);
+  padding: 0.34rem 0.42rem 0.34rem 0.48rem;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 0.34rem;
+  background: rgba(7, 6, 4, 0.68);
   border: 1px solid var(--hairline);
+  border-inline-start: 3px solid var(--hairline-strong);
   border-radius: var(--radius-input);
+  transition: border-color 150ms ease, background 150ms ease;
 }
 
-.slot-row.has-error {
+.slot-row.is-men {
+  border-inline-start-color: #5eb3ff;
+}
+
+.slot-row.is-women {
+  border-inline-start-color: #ff8ac0;
+}
+
+.slot-row:hover,
+.slot-row:focus-within {
+  background: rgba(14, 12, 9, 0.9);
+  border-color: var(--hairline-strong);
+}
+
+.slot-row.is-men:hover,
+.slot-row.is-men:focus-within {
+  border-inline-start-color: #5eb3ff;
+}
+
+.slot-row.is-women:hover,
+.slot-row.is-women:focus-within {
+  border-inline-start-color: #ff8ac0;
+}
+
+.slot-row.has-error,
+.slot-row.has-error:hover,
+.slot-row.has-error:focus-within {
   border-color: var(--danger);
+  border-inline-start-color: var(--danger);
+}
+
+.slot-tag-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.22rem 0.56rem;
+  font-family: var(--font-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: filter 140ms ease;
+}
+
+.slot-tag-wrap.is-men {
+  background: rgba(94, 179, 255, 0.14);
+  color: #5eb3ff;
+}
+
+.slot-tag-wrap.is-women {
+  background: rgba(255, 138, 192, 0.14);
+  color: #ff8ac0;
+}
+
+.slot-tag-wrap:hover {
+  filter: brightness(1.15);
+}
+
+.slot-tag-wrap:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.slot-tag-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+
+.slot-tag-select option {
+  background: #14120e;
+  color: var(--chalk);
+}
+
+.slot-time-range {
+  display: flex;
+  align-items: center;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.slot-time-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 6.1rem;
+  padding: 0.24rem 0.34rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.slot-time-input:hover {
+  background: rgba(255, 250, 250, 0.04);
+  border-color: var(--hairline);
+}
+
+.slot-time-input:focus {
+  outline: none;
+  background: rgba(255, 250, 250, 0.05);
+  border-color: var(--gold);
+}
+
+.slot-time-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(84%) sepia(56%) saturate(1352%) hue-rotate(356deg) brightness(102%) contrast(104%);
+  opacity: 0.6;
+  transition: opacity 140ms ease;
+}
+
+.slot-time-input:hover::-webkit-calendar-picker-indicator,
+.slot-time-input:focus::-webkit-calendar-picker-indicator {
+  opacity: 1;
 }
 
 .sep {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.slot-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease, color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.slot-row:hover .slot-remove-btn,
+.slot-row:focus-within .slot-remove-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slot-remove-btn:hover,
+.slot-remove-btn:focus-visible {
+  color: #ff6b6b;
+  background: rgba(229, 72, 77, 0.14);
+  border-color: rgba(229, 72, 77, 0.35);
+  outline: none;
+}
+
+@media (hover: none) {
+  .slot-remove-btn {
+    opacity: 0.68;
+    pointer-events: auto;
+  }
+}
+
+.day-card-foot {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.btn-add-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-accent);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.btn-add-ghost:hover,
+.btn-add-ghost:focus-visible {
+  color: var(--gold);
+  background: rgba(255, 204, 3, 0.07);
+  border-color: rgba(255, 204, 3, 0.24);
+  outline: none;
 }
 
 /* ===== PLANS: Fee Strip + Pricing Plates ===== */
