@@ -1,55 +1,56 @@
-<script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import { supabase, isSupabaseConfigured } from './supabase.js'
-import { ADMIN_LANGS, DAY_LABELS, adminTranslations } from './adminTranslations.js'
-import { DEFAULT_CONTENT } from '../data/defaultContent.js'
+&lt;script setup&gt;
+import { ref, computed, onMounted, onBeforeUnmount, watch } from &#39;vue&#39;
+import { supabase, isSupabaseConfigured } from &#39;./supabase.js&#39;
+import { encryptWritePayload } from &#39;./payloadCrypto.js&#39;
+import { ADMIN_LANGS, DAY_LABELS, adminTranslations } from &#39;./adminTranslations.js&#39;
+import { DEFAULT_CONTENT } from &#39;../data/defaultContent.js&#39;
 
-const LANG_KEY = 'warriors_lang'
-const TOUR_KEY = 'warriors_admin_tour_done'
+const LANG_KEY = &#39;warriors_lang&#39;
+const TOUR_KEY = &#39;warriors_admin_tour_done&#39;
 
-const lang = ref(localStorage.getItem(LANG_KEY) || 'en')
-if (!ADMIN_LANGS.includes(lang.value)) lang.value = 'en'
+const lang = ref(localStorage.getItem(LANG_KEY) || &#39;en&#39;)
+if (!ADMIN_LANGS.includes(lang.value)) lang.value = &#39;en&#39;
 
 watch(
   lang,
-  (val) => {
+  (val) =&gt; {
     localStorage.setItem(LANG_KEY, val)
     document.documentElement.lang = val
-    document.documentElement.dir = val === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.dir = val === &#39;ar&#39; ? &#39;rtl&#39; : &#39;ltr&#39;
   },
   { immediate: true }
 )
 
-const t = computed(() => adminTranslations[lang.value] || adminTranslations.en)
+const t = computed(() =&gt; adminTranslations[lang.value] || adminTranslations.en)
 
 // Auth state (untouched login / 2FA / security rules)
 const authLoading = ref(true)
 const session = ref(null)
-const aal = ref('aal1')
-const viewMode = ref('login') // 'login' | 'reset' | 'mfa-enroll' | 'mfa-verify' | 'dashboard'
-const email = ref('')
-const password = ref('')
+const aal = ref(&#39;aal1&#39;)
+const viewMode = ref(&#39;login&#39;) // &#39;login&#39; | &#39;reset&#39; | &#39;mfa-enroll&#39; | &#39;mfa-verify&#39; | &#39;dashboard&#39;
+const email = ref(&#39;&#39;)
+const password = ref(&#39;&#39;)
 const authBusy = ref(false)
-const authError = ref('')
-const authMessage = ref('')
+const authError = ref(&#39;&#39;)
+const authMessage = ref(&#39;&#39;)
 
 // MFA state
-const mfaFactorId = ref('')
-const mfaQrCode = ref('')
-const mfaSecret = ref('')
-const mfaCode = ref('')
+const mfaFactorId = ref(&#39;&#39;)
+const mfaQrCode = ref(&#39;&#39;)
+const mfaSecret = ref(&#39;&#39;)
+const mfaCode = ref(&#39;&#39;)
 
 // Editor state
-const activeTab = ref('hours') // 'hours' | 'plans' | 'info' | 'preview'
+const activeTab = ref(&#39;hours&#39;) // &#39;hours&#39; | &#39;plans&#39; | &#39;info&#39; | &#39;preview&#39;
 const contentLoading = ref(false)
 const saveBusy = ref(false)
 const saveJustSucceeded = ref(false)
 const undoBusy = ref(false)
 const historyList = ref([])
-const lastUpdated = ref('')
-const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true)
+const lastUpdated = ref(&#39;&#39;)
+const isOnline = ref(typeof navigator !== &#39;undefined&#39; ? navigator.onLine : true)
 
-// Help & first-visit tour state
+// Help &amp; first-visit tour state
 const helpOpen = ref(false)
 const tourOpen = ref(false)
 const tourStep = ref(0)
@@ -61,17 +62,17 @@ const confirmDialog = ref(null) // { title, body, danger?, onConfirm }
 const toasts = ref([])
 let toastSeq = 0
 
-function pushToast({ type = 'info', message, retryable = false, duration = 4500 }) {
+function pushToast({ type = &#39;info&#39;, message, retryable = false, duration = 4500 }) {
   const id = ++toastSeq
   toasts.value.push({ id, type, message, retryable })
-  if (duration > 0) {
-    window.setTimeout(() => dismissToast(id), duration)
+  if (duration &gt; 0) {
+    window.setTimeout(() =&gt; dismissToast(id), duration)
   }
   return id
 }
 
 function dismissToast(id) {
-  toasts.value = toasts.value.filter((item) => item.id !== id)
+  toasts.value = toasts.value.filter((item) =&gt; item.id !== id)
 }
 
 function cloneObj(obj) {
@@ -80,13 +81,13 @@ function cloneObj(obj) {
 
 // Track womenClosed purely on the frontend (never sent to backend API)
 function hydrateForm(raw) {
-  const hours = (raw.hours || []).map((day) => {
-    const slots = (day.slots || []).map((s) => ({
+  const hours = (raw.hours || []).map((day) =&gt; {
+    const slots = (day.slots || []).map((s) =&gt; ({
       type: s.type,
       start: s.start,
       end: s.end
     }))
-    const hasWomen = slots.some((s) => s.type === 'women')
+    const hasWomen = slots.some((s) =&gt; s.type === &#39;women&#39;)
     return {
       key: day.key,
       menClosed: Boolean(day.menClosed),
@@ -108,16 +109,16 @@ const lastSavedData = ref(payloadForApi(form.value))
 
 function payloadForApi(source = form.value) {
   return {
-    hours: (source.hours || []).map((d) => ({
+    hours: (source.hours || []).map((d) =&gt; ({
       key: d.key,
       menClosed: Boolean(d.menClosed),
-      slots: (d.slots || []).map((s) => ({
+      slots: (d.slots || []).map((s) =&gt; ({
         type: s.type,
         start: s.start,
         end: s.end
       }))
     })),
-    plans: (source.plans || []).map((p) => ({
+    plans: (source.plans || []).map((p) =&gt; ({
       id: String(p.id).trim(),
       sessions: Number(p.sessions),
       standard: Number(p.standard),
@@ -127,39 +128,39 @@ function payloadForApi(source = form.value) {
     registrationFee: Number(source.registrationFee),
     gymInfo: {
       address: {
-        en: source.gymInfo?.address?.en ?? '',
-        fr: source.gymInfo?.address?.fr ?? '',
-        ar: source.gymInfo?.address?.ar ?? ''
+        en: source.gymInfo?.address?.en ?? &#39;&#39;,
+        fr: source.gymInfo?.address?.fr ?? &#39;&#39;,
+        ar: source.gymInfo?.address?.ar ?? &#39;&#39;
       },
       landmark: {
-        en: source.gymInfo?.landmark?.en ?? '',
-        fr: source.gymInfo?.landmark?.fr ?? '',
-        ar: source.gymInfo?.landmark?.ar ?? ''
+        en: source.gymInfo?.landmark?.en ?? &#39;&#39;,
+        fr: source.gymInfo?.landmark?.fr ?? &#39;&#39;,
+        ar: source.gymInfo?.landmark?.ar ?? &#39;&#39;
       },
-      phoneDisplay: source.gymInfo?.phoneDisplay ?? '',
-      phoneHref: source.gymInfo?.phoneHref ?? '',
-      whatsappHref: source.gymInfo?.whatsappHref ?? '',
-      mapsUrl: source.gymInfo?.mapsUrl ?? '',
-      instagramUrl: source.gymInfo?.instagramUrl ?? '',
-      facebookUrl: source.gymInfo?.facebookUrl ?? '',
-      youtubeUrl: source.gymInfo?.youtubeUrl ?? ''
+      phoneDisplay: source.gymInfo?.phoneDisplay ?? &#39;&#39;,
+      phoneHref: source.gymInfo?.phoneHref ?? &#39;&#39;,
+      whatsappHref: source.gymInfo?.whatsappHref ?? &#39;&#39;,
+      mapsUrl: source.gymInfo?.mapsUrl ?? &#39;&#39;,
+      instagramUrl: source.gymInfo?.instagramUrl ?? &#39;&#39;,
+      facebookUrl: source.gymInfo?.facebookUrl ?? &#39;&#39;,
+      youtubeUrl: source.gymInfo?.youtubeUrl ?? &#39;&#39;
     }
   }
 }
 
-const hasUnsavedChanges = computed(() => {
+const hasUnsavedChanges = computed(() =&gt; {
   return JSON.stringify(payloadForApi()) !== lastSavedSnapshot.value
 })
 
-const formattedLastSaved = computed(() => {
+const formattedLastSaved = computed(() =&gt; {
   if (!lastUpdated.value) return t.value.neverSaved
   const dt = new Date(lastUpdated.value)
   if (Number.isNaN(dt.getTime())) return t.value.neverSaved
-  const locale = lang.value === 'fr' ? 'fr-FR' : lang.value === 'ar' ? 'ar-DZ' : 'en-GB'
+  const locale = lang.value === &#39;fr&#39; ? &#39;fr-FR&#39; : lang.value === &#39;ar&#39; ? &#39;ar-DZ&#39; : &#39;en-GB&#39;
   try {
     return new Intl.DateTimeFormat(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short'
+      dateStyle: &#39;medium&#39;,
+      timeStyle: &#39;short&#39;
     }).format(dt)
   } catch {
     return dt.toLocaleString()
@@ -168,99 +169,99 @@ const formattedLastSaved = computed(() => {
 
 // ---------- Validation (inline next to fields) ----------
 function toMinutes(value) {
-  if (typeof value !== 'string' || !/^\d{2}:\d{2}$/.test(value)) return null
-  const [h, m] = value.split(':').map(Number)
+  if (typeof value !== &#39;string&#39; || !/^\d{2}:\d{2}$/.test(value)) return null
+  const [h, m] = value.split(&#39;:&#39;).map(Number)
   if (Number.isNaN(h) || Number.isNaN(m)) return null
   return h * 60 + m
 }
 
-const slotErrors = computed(() => {
+const slotErrors = computed(() =&gt; {
   const map = {}
   for (const day of form.value.hours) {
-    const parsed = day.slots.map((s, idx) => ({
+    const parsed = day.slots.map((s, idx) =&gt; ({
       idx,
       start: toMinutes(s.start),
       end: toMinutes(s.end)
     }))
-    map[day.key] = day.slots.map((_, idx) => {
+    map[day.key] = day.slots.map((_, idx) =&gt; {
       const curr = parsed[idx]
       if (curr.start === null || curr.end === null) {
         return t.value.validation.missingTime
       }
-      if (curr.end <= curr.start) {
+      if (curr.end &lt;= curr.start) {
         return t.value.validation.endBeforeStart
       }
       const overlaps = parsed.some(
-        (other) =>
-          other.idx !== idx &&
-          other.start !== null &&
-          other.end !== null &&
-          other.end > other.start &&
-          curr.start < other.end &&
-          curr.end > other.start
+        (other) =&gt;
+          other.idx !== idx &amp;&amp;
+          other.start !== null &amp;&amp;
+          other.end !== null &amp;&amp;
+          other.end &gt; other.start &amp;&amp;
+          curr.start &lt; other.end &amp;&amp;
+          curr.end &gt; other.start
       )
       if (overlaps) return t.value.validation.overlap
-      return ''
+      return &#39;&#39;
     })
   }
   return map
 })
 
-const feeError = computed(() => {
+const feeError = computed(() =&gt; {
   const raw = form.value.registrationFee
-  if (raw === '' || raw === null || raw === undefined || Number.isNaN(Number(raw)) || Number(raw) < 0) {
+  if (raw === &#39;&#39; || raw === null || raw === undefined || Number.isNaN(Number(raw)) || Number(raw) &lt; 0) {
     return t.value.validation.invalidFee
   }
-  return ''
+  return &#39;&#39;
 })
 
-const planErrors = computed(() => {
-  return form.value.plans.map((p) => {
-    const errs = { sessions: '', standard: '', student: '' }
+const planErrors = computed(() =&gt; {
+  return form.value.plans.map((p) =&gt; {
+    const errs = { sessions: &#39;&#39;, standard: &#39;&#39;, student: &#39;&#39; }
     const s = Number(p.sessions)
-    if (p.sessions === '' || p.sessions === null || !Number.isInteger(s) || s < 1 || s > 100) {
+    if (p.sessions === &#39;&#39; || p.sessions === null || !Number.isInteger(s) || s &lt; 1 || s &gt; 100) {
       errs.sessions = t.value.validation.invalidSessions
     }
     const std = Number(p.standard)
-    if (p.standard === '' || p.standard === null || Number.isNaN(std) || std <= 0) {
+    if (p.standard === &#39;&#39; || p.standard === null || Number.isNaN(std) || std &lt;= 0) {
       errs.standard = t.value.validation.invalidPrice
     }
     const stu = Number(p.student)
-    if (p.student === '' || p.student === null || Number.isNaN(stu) || stu <= 0) {
+    if (p.student === &#39;&#39; || p.student === null || Number.isNaN(stu) || stu &lt;= 0) {
       errs.student = t.value.validation.invalidPrice
-    } else if (!Number.isNaN(std) && std > 0 && stu > std) {
+    } else if (!Number.isNaN(std) &amp;&amp; std &gt; 0 &amp;&amp; stu &gt; std) {
       errs.student = t.value.validation.studentHigher
     }
     return errs
   })
 })
 
-const hasValidationErrors = computed(() => {
+const hasValidationErrors = computed(() =&gt; {
   if (feeError.value) return true
-  if (Object.values(slotErrors.value).some((list) => list.some(Boolean))) return true
-  if (planErrors.value.some((e) => e.sessions || e.standard || e.student)) return true
+  if (Object.values(slotErrors.value).some((list) =&gt; list.some(Boolean))) return true
+  if (planErrors.value.some((e) =&gt; e.sessions || e.standard || e.student)) return true
   return false
 })
 
 // ---------- Preview Diff (old → new) ----------
 function formatDaySummary(dayObj) {
-  if (!dayObj) return '—'
+  if (!dayObj) return &#39;—&#39;
   const parts = (dayObj.slots || []).map(
-    (s) => `${s.type === 'men' ? t.value.men : t.value.women} ${s.start}–${s.end}`
+    (s) =&gt; `${s.type === &#39;men&#39; ? t.value.men : t.value.women} ${s.start}–${s.end}`
   )
   if (dayObj.menClosed) parts.push(`${t.value.men}: ${t.value.closedLabel}`)
-  if (!dayObj.slots.some((s) => s.type === 'women')) parts.push(`${t.value.women}: ${t.value.closedLabel}`)
-  return parts.length ? parts.join(' · ') : t.value.closedLabel
+  if (!dayObj.slots.some((s) =&gt; s.type === &#39;women&#39;)) parts.push(`${t.value.women}: ${t.value.closedLabel}`)
+  return parts.length ? parts.join(&#39; · &#39;) : t.value.closedLabel
 }
 
-const previewDiffs = computed(() => {
+const previewDiffs = computed(() =&gt; {
   const prev = lastSavedData.value
   const curr = payloadForApi()
   const items = []
 
   // Hours
   for (const currDay of curr.hours) {
-    const prevDay = (prev.hours || []).find((d) => d.key === currDay.key)
+    const prevDay = (prev.hours || []).find((d) =&gt; d.key === currDay.key)
     if (JSON.stringify(prevDay) !== JSON.stringify(currDay)) {
       items.push({
         id: `hour-${currDay.key}`,
@@ -274,7 +275,7 @@ const previewDiffs = computed(() => {
   // Registration fee
   if (prev.registrationFee !== curr.registrationFee) {
     items.push({
-      id: 'reg-fee',
+      id: &#39;reg-fee&#39;,
       label: t.value.registrationFeeLabel,
       oldVal: `${prev.registrationFee} DA`,
       newVal: `${curr.registrationFee} DA`
@@ -283,14 +284,14 @@ const previewDiffs = computed(() => {
 
   // Plans
   const maxPlans = Math.max((prev.plans || []).length, curr.plans.length)
-  for (let i = 0; i < maxPlans; i++) {
+  for (let i = 0; i &lt; maxPlans; i++) {
     const pOld = (prev.plans || [])[i]
     const pNew = curr.plans[i]
     if (JSON.stringify(pOld) !== JSON.stringify(pNew)) {
-      const fmt = (p) =>
+      const fmt = (p) =&gt;
         p
-          ? `${p.sessions} ${t.value.sessionsPerMonth} · ${t.value.standardPrice}: ${p.standard} DA · ${t.value.studentPrice}: ${p.student} DA${p.bestValue ? ' ★' : ''}`
-          : '—'
+          ? `${p.sessions} ${t.value.sessionsPerMonth} · ${t.value.standardPrice}: ${p.standard} DA · ${t.value.studentPrice}: ${p.student} DA${p.bestValue ? &#39; ★&#39; : &#39;&#39;}`
+          : &#39;—&#39;
       items.push({
         id: `plan-${i}`,
         label: `${t.value.tabs.plans} #${i + 1}`,
@@ -306,35 +307,35 @@ const previewDiffs = computed(() => {
       items.push({
         id: `addr-${l}`,
         label: `${t.value.addressTitle} (${l.toUpperCase()})`,
-        oldVal: prev.gymInfo?.address?.[l] || '—',
-        newVal: curr.gymInfo.address[l] || '—'
+        oldVal: prev.gymInfo?.address?.[l] || &#39;—&#39;,
+        newVal: curr.gymInfo.address[l] || &#39;—&#39;
       })
     }
     if (prev.gymInfo?.landmark?.[l] !== curr.gymInfo.landmark[l]) {
       items.push({
         id: `land-${l}`,
         label: `${t.value.landmarkTitle} (${l.toUpperCase()})`,
-        oldVal: prev.gymInfo?.landmark?.[l] || '—',
-        newVal: curr.gymInfo.landmark[l] || '—'
+        oldVal: prev.gymInfo?.landmark?.[l] || &#39;—&#39;,
+        newVal: curr.gymInfo.landmark[l] || &#39;—&#39;
       })
     }
   }
   const scalarFields = [
-    ['phoneDisplay', t.value.phoneDisplay],
-    ['phoneHref', t.value.phoneHref],
-    ['whatsappHref', t.value.whatsappHref],
-    ['mapsUrl', t.value.mapsUrl],
-    ['instagramUrl', t.value.instagramUrl],
-    ['facebookUrl', t.value.facebookUrl],
-    ['youtubeUrl', t.value.youtubeUrl]
+    [&#39;phoneDisplay&#39;, t.value.phoneDisplay],
+    [&#39;phoneHref&#39;, t.value.phoneHref],
+    [&#39;whatsappHref&#39;, t.value.whatsappHref],
+    [&#39;mapsUrl&#39;, t.value.mapsUrl],
+    [&#39;instagramUrl&#39;, t.value.instagramUrl],
+    [&#39;facebookUrl&#39;, t.value.facebookUrl],
+    [&#39;youtubeUrl&#39;, t.value.youtubeUrl]
   ]
   for (const [key, label] of scalarFields) {
-    if ((prev.gymInfo?.[key] || '') !== (curr.gymInfo[key] || '')) {
+    if ((prev.gymInfo?.[key] || &#39;&#39;) !== (curr.gymInfo[key] || &#39;&#39;)) {
       items.push({
         id: `info-${key}`,
         label,
-        oldVal: prev.gymInfo?.[key] || '—',
-        newVal: curr.gymInfo[key] || '—'
+        oldVal: prev.gymInfo?.[key] || &#39;—&#39;,
+        newVal: curr.gymInfo[key] || &#39;—&#39;
       })
     }
   }
@@ -352,17 +353,17 @@ async function syncSessionState() {
   session.value = data?.session || null
 
   if (!session.value) {
-    aal.value = 'aal1'
-    viewMode.value = 'login'
+    aal.value = &#39;aal1&#39;
+    viewMode.value = &#39;login&#39;
     authLoading.value = false
     return
   }
 
   const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-  aal.value = aalData?.currentLevel || 'aal1'
+  aal.value = aalData?.currentLevel || &#39;aal1&#39;
 
-  if (aal.value === 'aal2') {
-    viewMode.value = 'dashboard'
+  if (aal.value === &#39;aal2&#39;) {
+    viewMode.value = &#39;dashboard&#39;
     await Promise.all([loadContent(), loadHistory()])
     authLoading.value = false
     if (!localStorage.getItem(TOUR_KEY)) {
@@ -373,20 +374,20 @@ async function syncSessionState() {
   }
 
   const { data: factorsData } = await supabase.auth.mfa.listFactors()
-  const verifiedTotp = (factorsData?.totp || []).find((f) => f.status === 'verified')
+  const verifiedTotp = (factorsData?.totp || []).find((f) =&gt; f.status === &#39;verified&#39;)
 
   if (verifiedTotp) {
     mfaFactorId.value = verifiedTotp.id
-    viewMode.value = 'mfa-verify'
+    viewMode.value = &#39;mfa-verify&#39;
   } else {
-    viewMode.value = 'mfa-enroll'
+    viewMode.value = &#39;mfa-enroll&#39;
   }
   authLoading.value = false
 }
 
 async function handleLogin() {
-  authError.value = ''
-  authMessage.value = ''
+  authError.value = &#39;&#39;
+  authMessage.value = &#39;&#39;
   authBusy.value = true
   try {
     const { error } = await supabase.auth.signInWithPassword({
@@ -397,7 +398,7 @@ async function handleLogin() {
       authError.value = error.message
       return
     }
-    password.value = ''
+    password.value = &#39;&#39;
     await syncSessionState()
   } finally {
     authBusy.value = false
@@ -405,26 +406,36 @@ async function handleLogin() {
 }
 
 async function handlePasswordReset() {
-  authError.value = ''
-  authMessage.value = ''
+  authError.value = &#39;&#39;
+  authMessage.value = &#39;&#39;
   authBusy.value = true
   try {
-    await supabase.auth.resetPasswordForEmail(email.value.trim(), {
-      redirectTo: `${window.location.origin}/admin`
+    const res = await fetch(&#39;/api/auth/forgot-password&#39;, {
+      method: &#39;POST&#39;,
+      headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
+      cache: &#39;no-store&#39;,
+      body: JSON.stringify({ email: email.value.trim() })
     })
+    const body = await res.json().catch(() =&gt; ({}))
+    if (res.status === 429) {
+      authError.value = body.error || t.value.toasts.failed
+      return
+    }
     authMessage.value = t.value.resetSent
+  } catch {
+    authError.value = t.value.toasts.failed
   } finally {
     authBusy.value = false
   }
 }
 
 async function startMfaEnroll() {
-  authError.value = ''
+  authError.value = &#39;&#39;
   authBusy.value = true
   try {
     const { data, error } = await supabase.auth.mfa.enroll({
-      factorType: 'totp',
-      friendlyName: 'Warriors Gym Owner'
+      factorType: &#39;totp&#39;,
+      friendlyName: &#39;Warriors Gym Owner&#39;
     })
     if (error) {
       authError.value = error.message
@@ -439,20 +450,20 @@ async function startMfaEnroll() {
 }
 
 async function verifyTotp() {
-  authError.value = ''
+  authError.value = &#39;&#39;
   authBusy.value = true
   try {
     const { error } = await supabase.auth.mfa.challengeAndVerify({
       factorId: mfaFactorId.value,
-      code: mfaCode.value.replace(/\s+/g, '')
+      code: mfaCode.value.replace(/\s+/g, &#39;&#39;)
     })
     if (error) {
       authError.value = error.message
       return
     }
-    mfaCode.value = ''
-    mfaQrCode.value = ''
-    mfaSecret.value = ''
+    mfaCode.value = &#39;&#39;
+    mfaQrCode.value = &#39;&#39;
+    mfaSecret.value = &#39;&#39;
     await syncSessionState()
   } finally {
     authBusy.value = false
@@ -478,47 +489,47 @@ function requestBackToSite() {
       title: t.value.confirmations.leaveTitle,
       body: t.value.confirmations.leaveBody,
       danger: true,
-      onConfirm: () => {
-        window.location.href = '/'
+      onConfirm: () =&gt; {
+        window.location.href = &#39;/&#39;
       }
     }
     return
   }
-  window.location.href = '/'
+  window.location.href = &#39;/&#39;
 }
 
 async function performLogout() {
   if (!supabase) return
   await supabase.auth.signOut()
   session.value = null
-  aal.value = 'aal1'
-  mfaFactorId.value = ''
-  mfaQrCode.value = ''
-  mfaSecret.value = ''
-  mfaCode.value = ''
+  aal.value = &#39;aal1&#39;
+  mfaFactorId.value = &#39;&#39;
+  mfaQrCode.value = &#39;&#39;
+  mfaSecret.value = &#39;&#39;
+  mfaCode.value = &#39;&#39;
   helpOpen.value = false
   tourOpen.value = false
-  viewMode.value = 'login'
+  viewMode.value = &#39;login&#39;
 }
 
 // ---------- Data load / save / undo ----------
 async function loadContent() {
   contentLoading.value = true
   try {
-    const res = await fetch('/api/content', { headers: { Accept: 'application/json' }, cache: 'no-store' })
-    if (!res.ok) throw new Error('API unavailable')
+    const res = await fetch(&#39;/api/content&#39;, { headers: { Accept: &#39;application/json&#39; }, cache: &#39;no-store&#39; })
+    if (!res.ok) throw new Error(&#39;API unavailable&#39;)
     const data = await res.json()
     form.value = hydrateForm(data)
     const clean = payloadForApi(form.value)
     lastSavedData.value = clean
     lastSavedSnapshot.value = JSON.stringify(clean)
-    lastUpdated.value = data.updatedAt || ''
+    lastUpdated.value = data.updatedAt || &#39;&#39;
   } catch {
     form.value = hydrateForm(DEFAULT_CONTENT)
     const clean = payloadForApi(form.value)
     lastSavedData.value = clean
     lastSavedSnapshot.value = JSON.stringify(clean)
-    pushToast({ type: 'error', message: t.value.toasts.loadedFallback, duration: 6000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.toasts.loadedFallback, duration: 6000 })
   } finally {
     contentLoading.value = false
   }
@@ -527,12 +538,12 @@ async function loadContent() {
 async function loadHistory() {
   if (!session.value?.access_token) return
   try {
-    const res = await fetch('/api/content/history', {
+    const res = await fetch(&#39;/api/content/history&#39;, {
       headers: { Authorization: `Bearer ${session.value.access_token}` },
-      cache: 'no-store'
+      cache: &#39;no-store&#39;
     })
     if (res.status === 401) {
-      pushToast({ type: 'error', message: t.value.toasts.sessionExpired, duration: 0 })
+      pushToast({ type: &#39;error&#39;, message: t.value.toasts.sessionExpired, duration: 0 })
       return
     }
     if (!res.ok) return
@@ -544,47 +555,51 @@ async function loadHistory() {
 }
 
 async function handleSave() {
-  if (!supabase || aal.value !== 'aal2') return
+  if (!supabase || aal.value !== &#39;aal2&#39;) return
   if (!isOnline.value) {
-    pushToast({ type: 'error', message: t.value.toasts.offline, retryable: true, duration: 6000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.toasts.offline, retryable: true, duration: 6000 })
     return
   }
   if (hasValidationErrors.value) {
-    pushToast({ type: 'error', message: t.value.validation.fixErrorsBeforeSave, duration: 5000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.validation.fixErrorsBeforeSave, duration: 5000 })
     return
   }
 
   saveBusy.value = true
   saveJustSucceeded.value = false
-  const savingId = pushToast({ type: 'info', message: t.value.toasts.saving, duration: 0 })
+  const savingId = pushToast({ type: &#39;info&#39;, message: t.value.toasts.saving, duration: 0 })
 
   try {
     const { data: sessionData } = await supabase.auth.getSession()
     const token = sessionData?.session?.access_token
     if (!token) {
       dismissToast(savingId)
-      pushToast({ type: 'error', message: t.value.toasts.sessionExpired, duration: 0 })
+      pushToast({ type: &#39;error&#39;, message: t.value.toasts.sessionExpired, duration: 0 })
       return
     }
-    const res = await fetch('/api/content', {
-      method: 'PUT',
+    const encryptedBody = await encryptWritePayload(payloadForApi())
+    const res = await fetch(&#39;/api/content&#39;, {
+      method: &#39;PUT&#39;,
       headers: {
-        'Content-Type': 'application/json',
+        &#39;Content-Type&#39;: &#39;application/json&#39;,
         Authorization: `Bearer ${token}`
       },
-      cache: 'no-store',
-      body: JSON.stringify(payloadForApi())
+      cache: &#39;no-store&#39;,
+      body: JSON.stringify(encryptedBody)
     })
     dismissToast(savingId)
 
     if (res.status === 401) {
-      pushToast({ type: 'error', message: t.value.toasts.sessionExpired, duration: 0 })
+      pushToast({ type: &#39;error&#39;, message: t.value.toasts.sessionExpired, duration: 0 })
       return
     }
 
-    const body = await res.json().catch(() => ({}))
+    const body = await res.json().catch(() =&gt; ({}))
     if (!res.ok) {
-      pushToast({ type: 'error', message: body.error || t.value.toasts.failed, retryable: true, duration: 8000 })
+      const detail = Array.isArray(body.fields) &amp;&amp; body.fields.length
+        ? body.fields.map((f) =&gt; `${f.field}: ${f.message}`).join(&#39; · &#39;)
+        : body.error || t.value.toasts.failed
+      pushToast({ type: &#39;error&#39;, message: detail, retryable: true, duration: 8000 })
       return
     }
 
@@ -595,22 +610,22 @@ async function handleSave() {
     lastUpdated.value = body.updatedAt || new Date().toISOString()
 
     saveJustSucceeded.value = true
-    window.setTimeout(() => {
+    window.setTimeout(() =&gt; {
       saveJustSucceeded.value = false
     }, 2200)
 
-    pushToast({ type: 'ok', message: t.value.toasts.saved, duration: 6500 })
+    pushToast({ type: &#39;ok&#39;, message: t.value.toasts.saved, duration: 6500 })
     await loadHistory()
   } catch {
     dismissToast(savingId)
-    pushToast({ type: 'error', message: t.value.toasts.failed, retryable: true, duration: 8000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.toasts.failed, retryable: true, duration: 8000 })
   } finally {
     saveBusy.value = false
   }
 }
 
 function requestUndo() {
-  if (!supabase || aal.value !== 'aal2' || !historyList.value.length) return
+  if (!supabase || aal.value !== &#39;aal2&#39; || !historyList.value.length) return
   confirmDialog.value = {
     title: t.value.confirmations.undoTitle,
     body: t.value.confirmations.undoBody,
@@ -621,25 +636,30 @@ function requestUndo() {
 
 async function performUndo() {
   if (!isOnline.value) {
-    pushToast({ type: 'error', message: t.value.toasts.offline, duration: 6000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.toasts.offline, duration: 6000 })
     return
   }
   undoBusy.value = true
   try {
     const { data: sessionData } = await supabase.auth.getSession()
     const token = sessionData?.session?.access_token
-    const res = await fetch('/api/content/undo', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store'
+    const encryptedBody = await encryptWritePayload({ action: &#39;undo&#39;, ts: Date.now() })
+    const res = await fetch(&#39;/api/content/undo&#39;, {
+      method: &#39;POST&#39;,
+      headers: {
+        &#39;Content-Type&#39;: &#39;application/json&#39;,
+        Authorization: `Bearer ${token}`
+      },
+      cache: &#39;no-store&#39;,
+      body: JSON.stringify(encryptedBody)
     })
     if (res.status === 401) {
-      pushToast({ type: 'error', message: t.value.toasts.sessionExpired, duration: 0 })
+      pushToast({ type: &#39;error&#39;, message: t.value.toasts.sessionExpired, duration: 0 })
       return
     }
-    const body = await res.json().catch(() => ({}))
+    const body = await res.json().catch(() =&gt; ({}))
     if (!res.ok) {
-      pushToast({ type: 'error', message: body.error || t.value.toasts.failed, duration: 6000 })
+      pushToast({ type: &#39;error&#39;, message: body.error || t.value.toasts.failed, duration: 6000 })
       return
     }
     form.value = hydrateForm(body)
@@ -647,23 +667,23 @@ async function performUndo() {
     lastSavedData.value = clean
     lastSavedSnapshot.value = JSON.stringify(clean)
     lastUpdated.value = body.updatedAt || new Date().toISOString()
-    pushToast({ type: 'ok', message: t.value.toasts.undone, duration: 6500 })
+    pushToast({ type: &#39;ok&#39;, message: t.value.toasts.undone, duration: 6500 })
     await loadHistory()
   } catch {
-    pushToast({ type: 'error', message: t.value.toasts.failed, duration: 6000 })
+    pushToast({ type: &#39;error&#39;, message: t.value.toasts.failed, duration: 6000 })
   } finally {
     undoBusy.value = false
   }
 }
 
-// ---------- Editors & Confirmations ----------
+// ---------- Editors &amp; Confirmations ----------
 function addSlot(day) {
-  if (day.slots.length >= 6) return
-  const defaultType = day.menClosed ? 'women' : day.womenClosed ? 'men' : 'men'
+  if (day.slots.length &gt;= 6) return
+  const defaultType = day.menClosed ? &#39;women&#39; : day.womenClosed ? &#39;men&#39; : &#39;men&#39;
   day.slots.push({
     type: defaultType,
-    start: '12:00',
-    end: '16:00'
+    start: &#39;12:00&#39;,
+    end: &#39;16:00&#39;
   })
 }
 
@@ -672,7 +692,7 @@ function requestRemoveSlot(day, idx) {
     title: t.value.confirmations.removeSlotTitle,
     body: t.value.confirmations.removeSlotBody,
     danger: true,
-    onConfirm: () => {
+    onConfirm: () =&gt; {
       day.slots.splice(idx, 1)
     }
   }
@@ -680,18 +700,18 @@ function requestRemoveSlot(day, idx) {
 
 function onMenClosedToggle(day) {
   if (day.menClosed) {
-    day.slots = day.slots.filter((s) => s.type !== 'men')
+    day.slots = day.slots.filter((s) =&gt; s.type !== &#39;men&#39;)
   }
 }
 
 function onWomenClosedToggle(day) {
   if (day.womenClosed) {
-    day.slots = day.slots.filter((s) => s.type !== 'women')
+    day.slots = day.slots.filter((s) =&gt; s.type !== &#39;women&#39;)
   }
 }
 
 function addPlan() {
-  if (form.value.plans.length >= 6) return
+  if (form.value.plans.length &gt;= 6) return
   form.value.plans.push({
     id: `plan-${Date.now().toString(36)}`,
     sessions: 20,
@@ -702,19 +722,19 @@ function addPlan() {
 }
 
 function requestRemovePlan(idx) {
-  if (form.value.plans.length <= 1) return
+  if (form.value.plans.length &lt;= 1) return
   confirmDialog.value = {
     title: t.value.confirmations.removePlanTitle,
     body: t.value.confirmations.removePlanBody,
     danger: true,
-    onConfirm: () => {
+    onConfirm: () =&gt; {
       form.value.plans.splice(idx, 1)
     }
   }
 }
 
 function setBestValue(selectedIdx) {
-  form.value.plans.forEach((p, idx) => {
+  form.value.plans.forEach((p, idx) =&gt; {
     p.bestValue = idx === selectedIdx ? !p.bestValue : false
   })
 }
@@ -722,7 +742,7 @@ function setBestValue(selectedIdx) {
 function confirmAccept() {
   const action = confirmDialog.value?.onConfirm
   confirmDialog.value = null
-  if (typeof action === 'function') action()
+  if (typeof action === &#39;function&#39;) action()
 }
 
 function confirmCancel() {
@@ -730,12 +750,12 @@ function confirmCancel() {
 }
 
 // ---------- Tour ----------
-const tourSteps = computed(() => t.value.tour.steps || [])
-const currentTourStep = computed(() => tourSteps.value[tourStep.value] || null)
+const tourSteps = computed(() =&gt; t.value.tour.steps || [])
+const currentTourStep = computed(() =&gt; tourSteps.value[tourStep.value] || null)
 
 function finishTour() {
   tourOpen.value = false
-  localStorage.setItem(TOUR_KEY, '1')
+  localStorage.setItem(TOUR_KEY, &#39;1&#39;)
 }
 
 function replayTour() {
@@ -745,28 +765,28 @@ function replayTour() {
 }
 
 function nextTourStep() {
-  if (tourStep.value < tourSteps.value.length - 1) {
+  if (tourStep.value &lt; tourSteps.value.length - 1) {
     tourStep.value += 1
     const target = tourSteps.value[tourStep.value]?.target
-    if (['hours', 'plans', 'info', 'preview'].includes(target)) activeTab.value = target
+    if ([&#39;hours&#39;, &#39;plans&#39;, &#39;info&#39;, &#39;preview&#39;].includes(target)) activeTab.value = target
   } else {
     finishTour()
   }
 }
 
 function prevTourStep() {
-  if (tourStep.value > 0) {
+  if (tourStep.value &gt; 0) {
     tourStep.value -= 1
     const target = tourSteps.value[tourStep.value]?.target
-    if (['hours', 'plans', 'info', 'preview'].includes(target)) activeTab.value = target
+    if ([&#39;hours&#39;, &#39;plans&#39;, &#39;info&#39;, &#39;preview&#39;].includes(target)) activeTab.value = target
   }
 }
 
 // ---------- Window listeners ----------
 function handleBeforeUnload(event) {
-  if (viewMode.value === 'dashboard' && hasUnsavedChanges.value) {
+  if (viewMode.value === &#39;dashboard&#39; &amp;&amp; hasUnsavedChanges.value) {
     event.preventDefault()
-    event.returnValue = ''
+    event.returnValue = &#39;&#39;
   }
 }
 
@@ -776,48 +796,48 @@ function handleOnline() {
 
 function handleOffline() {
   isOnline.value = false
-  pushToast({ type: 'error', message: t.value.toasts.offline, duration: 6000 })
+  pushToast({ type: &#39;error&#39;, message: t.value.toasts.offline, duration: 6000 })
 }
 
 function handleKeydown(event) {
-  if (event.key === 'Escape') {
+  if (event.key === &#39;Escape&#39;) {
     if (confirmDialog.value) confirmDialog.value = null
     else if (helpOpen.value) helpOpen.value = false
     else if (tourOpen.value) finishTour()
   }
 }
 
-onMounted(() => {
+onMounted(() =&gt; {
   syncSessionState()
-  window.addEventListener('beforeunload', handleBeforeUnload)
-  window.addEventListener('online', handleOnline)
-  window.addEventListener('offline', handleOffline)
-  window.addEventListener('keydown', handleKeydown)
+  window.addEventListener(&#39;beforeunload&#39;, handleBeforeUnload)
+  window.addEventListener(&#39;online&#39;, handleOnline)
+  window.addEventListener(&#39;offline&#39;, handleOffline)
+  window.addEventListener(&#39;keydown&#39;, handleKeydown)
   if (supabase) {
-    supabase.auth.onAuthStateChange((_event, nextSession) => {
+    supabase.auth.onAuthStateChange((_event, nextSession) =&gt; {
       session.value = nextSession
     })
   }
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload)
-  window.removeEventListener('online', handleOnline)
-  window.removeEventListener('offline', handleOffline)
-  window.removeEventListener('keydown', handleKeydown)
+onBeforeUnmount(() =&gt; {
+  window.removeEventListener(&#39;beforeunload&#39;, handleBeforeUnload)
+  window.removeEventListener(&#39;online&#39;, handleOnline)
+  window.removeEventListener(&#39;offline&#39;, handleOffline)
+  window.removeEventListener(&#39;keydown&#39;, handleKeydown)
 })
-</script>
+&lt;/script&gt;
 
-<template>
-  <div class="admin-shell">
-    <header class="admin-header">
-      <div class="admin-brand">
-        <img src="/images/warriors-logo-transparent.png" alt="Warriors Gym" width="34" height="34" />
-        <div>
-          <strong>{{ t.brand }}</strong>
-          <span>{{ t.subtitle }}</span>
-        </div>
-      </div>
+&lt;template&gt;
+  &lt;div class=&quot;admin-shell&quot;&gt;
+    &lt;header class=&quot;admin-header&quot;&gt;
+      &lt;div class=&quot;admin-brand&quot;&gt;
+        &lt;img src=&quot;/images/warriors-logo-transparent.png&quot; alt=&quot;Warriors Gym&quot; width=&quot;34&quot; height=&quot;34&quot; /&gt;
+        &lt;div&gt;
+          &lt;strong&gt;{{ t.brand }}&lt;/strong&gt;
+          &lt;span&gt;{{ t.subtitle }}&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
       <div class="admin-header-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -1400,10 +1420,10 @@ onBeforeUnmount(() => {
         </div>
       </aside>
     </Transition>
-  </div>
-</template>
+  &lt;/div&gt;
+&lt;/template&gt;
 
-<style scoped>
+&lt;style scoped&gt;
 .admin-shell {
   min-height: 100svh;
   background: var(--obsidian);
@@ -1623,7 +1643,7 @@ h3 {
   gap: 0.35rem;
 }
 
-.field > span:first-child {
+.field &gt; span:first-child {
   font-size: 0.78rem;
   color: var(--muted);
   font-weight: 600;
@@ -2238,4 +2258,4 @@ a:focus-visible {
     animation: none !important;
   }
 }
-</style>
+&lt;/style&gt;
