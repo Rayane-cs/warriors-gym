@@ -80,9 +80,15 @@ class ApiSecurityTests(unittest.TestCase):
         self.jwks_patch = patch.object(auth_module, "_get_jwks_client", return_value=self.fake_jwks)
         self.jwks_patch.start()
 
+        with api_module._rate_lock:
+            api_module._rate_buckets.clear()
+        self.decrypt_patch = patch.object(api_module, 'decrypt_envelope_payload', side_effect=lambda payload: payload)
+        self.decrypt_patch.start()
+
         self.client = api_module.app.test_client()
 
     def tearDown(self) -> None:
+        self.decrypt_patch.stop()
         self.jwks_patch.stop()
         self.env_patch.stop()
 
@@ -121,7 +127,7 @@ class ApiSecurityTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(
             resp.headers.get("Vercel-CDN-Cache-Control"),
-            "max-age=300, stale-while-revalidate=60",
+            "max-age=30, stale-while-revalidate=30",
         )
 
     def test_logged_out_write_fails(self) -> None:
@@ -183,28 +189,28 @@ class ApiSecurityTests(unittest.TestCase):
         # Extra key
         bad1 = copy.deepcopy(VALID_PAYLOAD)
         bad1["extraField"] = "nope"
-        self.assertEqual(self.client.put("/api/content", json=bad1, headers=headers).status_code, 400)
+        self.assertEqual(self.client.put("/api/content", json=bad1, headers=headers).status_code, 422)
 
         # Bad time range (start >= end)
         bad2 = copy.deepcopy(VALID_PAYLOAD)
         bad2["hours"][0]["slots"][0]["start"] = "12:00"
         bad2["hours"][0]["slots"][0]["end"] = "10:00"
-        self.assertEqual(self.client.put("/api/content", json=bad2, headers=headers).status_code, 400)
+        self.assertEqual(self.client.put("/api/content", json=bad2, headers=headers).status_code, 422)
 
         # Negative price
         bad3 = copy.deepcopy(VALID_PAYLOAD)
         bad3["plans"][0]["standard"] = -100
-        self.assertEqual(self.client.put("/api/content", json=bad3, headers=headers).status_code, 400)
+        self.assertEqual(self.client.put("/api/content", json=bad3, headers=headers).status_code, 422)
 
         # Non-https URL
         bad4 = copy.deepcopy(VALID_PAYLOAD)
         bad4["gymInfo"]["instagramUrl"] = "http://instagram.com/warriors"
-        self.assertEqual(self.client.put("/api/content", json=bad4, headers=headers).status_code, 400)
+        self.assertEqual(self.client.put("/api/content", json=bad4, headers=headers).status_code, 422)
 
         # Bad phone format
         bad5 = copy.deepcopy(VALID_PAYLOAD)
         bad5["gymInfo"]["phoneHref"] = "javascript:alert(1)"
-        self.assertEqual(self.client.put("/api/content", json=bad5, headers=headers).status_code, 400)
+        self.assertEqual(self.client.put("/api/content", json=bad5, headers=headers).status_code, 422)
 
     def test_valid_owner_aal2_write_succeeds_and_forwards_token(self) -> None:
         token = self._mint_token(sub=OWNER_ID, aal="aal2")
