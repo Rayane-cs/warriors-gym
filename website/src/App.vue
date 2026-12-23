@@ -62,53 +62,44 @@ const studentMinPrice = computed(() => {
 const CONTENT_POLL_MS = 10_000
 let contentPollTimer = null
 let contentFetchInFlight = false
-
+const loadedVersion = ref(null)
+const loadedUpdatedAt = ref(null)
+const updateAvailable = ref(false)
+const updateModalText = computed(() => {
+  if (currentLang.value === 'fr') return { title: 'Mise à jour disponible', body: 'De nouvelles informations ont été publiées. Veuillez actualiser la page.', cta: 'Actualiser la page' }
+  if (currentLang.value === 'ar') return { title: 'تحديث جديد متاح', body: 'تم نشر معلومات جديدة. يرجى تحديث الصفحة لعرض أحدث نسخة.', cta: 'تحديث الصفحة' }
+  return { title: 'Update available', body: 'New updates have been published. Please refresh the page to continue.', cta: 'Refresh page' }
+})
+function refreshPage() { window.location.reload() }
 async function fetchLiveContent() {
-  if (contentFetchInFlight) return
+  if (contentFetchInFlight || updateAvailable.value) return
   contentFetchInFlight = true
   try {
     const res = await fetch('/api/content', { headers: { Accept: 'application/json' }, cache: 'no-store' })
     if (!res.ok) return
     const data = await res.json()
     if (data && Array.isArray(data.hours) && data.hours.length === 7 && Array.isArray(data.plans) && data.gymInfo) {
-      const c = liveContent.value
-      const same = c && c.version !== undefined && data.version !== undefined && c.version === data.version && c.updatedAt === data.updatedAt
-      if (!same) liveContent.value = data
+      const nv = data.version ?? null, nu = data.updatedAt ?? null
+      if (loadedVersion.value === null && loadedUpdatedAt.value === null) {
+        loadedVersion.value = nv; loadedUpdatedAt.value = nu; liveContent.value = data; return
+      }
+      if (nv !== loadedVersion.value || nu !== loadedUpdatedAt.value) {
+        updateAvailable.value = true; stopContentPolling(); document.body.style.overflow = 'hidden'
+      }
     }
-  } catch {
-    // Keep static gymInfo.js fallback silently
-  } finally {
-    contentFetchInFlight = false
-  }
+  } catch {} finally { contentFetchInFlight = false }
 }
-
 function handleVisibilityChange() {
-  if (document.visibilityState === 'visible') {
-    fetchLiveContent()
-    startContentPolling()
-  } else {
-    stopContentPolling()
-  }
+  if (updateAvailable.value) return
+  if (document.visibilityState === 'visible') { fetchLiveContent(); startContentPolling() } else stopContentPolling()
 }
-
-function handleWindowFocus() {
-  fetchLiveContent()
-}
-
+function handleWindowFocus() { if (!updateAvailable.value) fetchLiveContent() }
 function startContentPolling() {
   stopContentPolling()
-  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
-  contentPollTimer = window.setInterval(() => {
-    if (document.visibilityState === 'visible') fetchLiveContent()
-  }, CONTENT_POLL_MS)
+  if (updateAvailable.value || (typeof document !== 'undefined' && document.visibilityState !== 'visible')) return
+  contentPollTimer = window.setInterval(() => { if (document.visibilityState === 'visible') fetchLiveContent() }, CONTENT_POLL_MS)
 }
-
-function stopContentPolling() {
-  if (contentPollTimer !== null) {
-    clearInterval(contentPollTimer)
-    contentPollTimer = null
-  }
-}
+function stopContentPolling() { if (contentPollTimer !== null) { clearInterval(contentPollTimer); contentPollTimer = null } }
 
 // Exact unmodified transparent Warriors Gym logo
 const logoLoaded = ref(true)
@@ -1056,4 +1047,6 @@ const mapEmbedUrl = `https://maps.google.com/maps?q=${staticGymInfo.coordinates.
       <span :key="undoBarKey" class="undo-progress" aria-hidden="true"></span>
     </div>
   </Transition>
+
+  <div v-if="updateAvailable" role="alertdialog" aria-modal="true" aria-labelledby="wg-ut" style="position:fixed;inset:0;z-index:99999;background:rgba(7,6,4,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem"><div style="width:min(24rem,100%);background:#171511;border:1px solid rgba(255,204,3,.5);border-radius:16px;padding:1.4rem 1.25rem;display:flex;flex-direction:column;gap:.85rem;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65);color:#f5f2ea"><h2 id="wg-ut" style="margin:0;font-family:var(--font-display,sans-serif);font-size:1.5rem;letter-spacing:.04em;color:#ffcc03">{{ updateModalText.title }}</h2><p style="margin:0;font-size:.92rem;line-height:1.5;color:#c9c4b8">{{ updateModalText.body }}</p><button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem 1rem;font-weight:800" @click="refreshPage">{{ updateModalText.cta }}</button></div></div>
 </template>
