@@ -20,8 +20,8 @@ from validation import ValidationError, validate_content_payload
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024  # 32 KB limit
 
-CDN_CACHE_HEADER = "max-age=300, stale-while-revalidate=60"
-PUBLIC_CACHE_HEADER = "public, max-age=60, s-maxage=300, stale-while-revalidate=60"
+CDN_CACHE_HEADER = "max-age=30, stale-while-revalidate=30"
+PUBLIC_CACHE_HEADER = "public, max-age=15, s-maxage=30, stale-while-revalidate=30"
 NO_STORE_HEADER = "no-store, no-cache, must-revalidate, private"
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
