@@ -84,7 +84,7 @@ async function fetchLiveContent() {
         loadedVersion.value = nv; loadedUpdatedAt.value = nu; liveContent.value = data; return
       }
       if (nv !== loadedVersion.value || nu !== loadedUpdatedAt.value) {
-        updateAvailable.value = true; stopContentPolling(); document.body.style.overflow = 'hidden'
+        updateAvailable.value = true; stopContentPolling(); document.body.style.overflow = 'hidden'; document.body.classList.add('wg-update-lock')
       }
     }
   } catch {} finally { contentFetchInFlight = false }
@@ -148,6 +148,23 @@ function handleClickOutside(e) {
   if (langMenuRef.value && !langMenuRef.value.contains(e.target)) {
     langMenuOpen.value = false
   }
+}
+
+
+function handleAntiInspectKey(e) {
+  const k = (e.key || '').toUpperCase()
+  if (
+    k === 'F12' ||
+    (e.ctrlKey && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
+    (e.metaKey && e.altKey && (k === 'I' || k === 'J' || k === 'C')) ||
+    (e.ctrlKey && k === 'U')
+  ) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
+function handleAntiContext(e) {
+  e.preventDefault()
 }
 
 function handleKeydown(e) {
@@ -635,6 +652,8 @@ onMounted(() => {
   document.addEventListener('click', handleAnchorClick, true)
   document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleKeydown)
+  document.addEventListener('keydown', handleAntiInspectKey, true)
+  document.addEventListener('contextmenu', handleAntiContext)
 })
 
 onBeforeUnmount(() => {
@@ -650,6 +669,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', handleAnchorClick, true)
   document.removeEventListener('click', handleClickOutside)
   document.removeEventListener('keydown', handleKeydown)
+  document.removeEventListener('keydown', handleAntiInspectKey, true)
+  document.removeEventListener('contextmenu', handleAntiContext)
   if (revealObserver) revealObserver.disconnect()
   if (statsObserver) statsObserver.disconnect()
   if (hoursObserver) hoursObserver.disconnect()
@@ -1048,5 +1069,11 @@ const mapEmbedUrl = `https://maps.google.com/maps?q=${staticGymInfo.coordinates.
     </div>
   </Transition>
 
-  <div v-if="updateAvailable" role="alertdialog" aria-modal="true" aria-labelledby="wg-ut" style="position:fixed;inset:0;z-index:99999;background:rgba(7,6,4,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem"><div style="width:min(24rem,100%);background:#171511;border:1px solid rgba(255,204,3,.5);border-radius:16px;padding:1.4rem 1.25rem;display:flex;flex-direction:column;gap:.85rem;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65);color:#f5f2ea"><h2 id="wg-ut" style="margin:0;font-family:var(--font-display,sans-serif);font-size:1.5rem;letter-spacing:.04em;color:#ffcc03">{{ updateModalText.title }}</h2><p style="margin:0;font-size:.92rem;line-height:1.5;color:#c9c4b8">{{ updateModalText.body }}</p><button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem 1rem;font-weight:800" @click="refreshPage">{{ updateModalText.cta }}</button></div></div>
+  <div v-if="updateAvailable" role="alertdialog" aria-modal="true" aria-labelledby="wg-ut" style="position:fixed;inset:0;z-index:99999;background:rgba(7,6,4,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:1rem;cursor:default;pointer-events:auto"><div style="width:min(24rem,100%);background:#171511;border:1px solid rgba(255,204,3,.5);border-radius:16px;padding:1.4rem 1.25rem;display:flex;flex-direction:column;gap:.85rem;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65);color:#f5f2ea"><h2 id="wg-ut" style="margin:0;font-family:var(--font-display,sans-serif);font-size:1.5rem;letter-spacing:.04em;color:#ffcc03">{{ updateModalText.title }}</h2><p style="margin:0;font-size:.92rem;line-height:1.5;color:#c9c4b8">{{ updateModalText.body }}</p><button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem 1rem;font-weight:800;cursor:pointer" @click="refreshPage">{{ updateModalText.cta }}</button></div></div>
 </template>
+
+<style>
+body.wg-update-lock, body.wg-update-lock * { cursor: auto !important; }
+body.wg-update-lock button { cursor: pointer !important; }
+body.wg-update-lock .custom-cursor, body.wg-update-lock .cursor-dot, body.wg-update-lock .cursor-ring, body.wg-update-lock [class*="cursor"] { opacity: 0 !important; pointer-events: none !important; }
+</style>
