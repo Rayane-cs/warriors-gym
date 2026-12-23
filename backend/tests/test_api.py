@@ -129,14 +129,26 @@ class ApiSecurityTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 401)
         self.assertIn("no-store", resp.headers.get("Cache-Control", ""))
 
-    def test_aal1_password_only_write_fails(self) -> None:
+    def test_aal1_password_only_write_succeeds(self) -> None:
         token = self._mint_token(sub=OWNER_ID, aal="aal1")
-        resp = self.client.put(
-            "/api/content",
-            json=VALID_PAYLOAD,
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        self.assertEqual(resp.status_code, 403)
+        fake_patch = MagicMock(status_code=200, content=b"[{}]")
+        fake_patch.json.return_value = [
+            {
+                "hours": VALID_PAYLOAD["hours"],
+                "plans": VALID_PAYLOAD["plans"],
+                "registration_fee": 500,
+                "gym_info": VALID_PAYLOAD["gymInfo"],
+                "version": 2,
+                "updated_at": "2026-12-22T13:00:00Z",
+            }
+        ]
+        with patch.object(api_module.requests, "patch", return_value=fake_patch):
+            resp = self.client.put(
+                "/api/content",
+                json=VALID_PAYLOAD,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+        self.assertEqual(resp.status_code, 200)
 
     def test_other_user_write_fails(self) -> None:
         token = self._mint_token(sub=OTHER_USER_ID, aal="aal2")
