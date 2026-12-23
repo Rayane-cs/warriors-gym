@@ -505,7 +505,7 @@ async function performLogout() {
 async function loadContent() {
   contentLoading.value = true
   try {
-    const res = await fetch('/api/content', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    const res = await fetch(`/api/content?t=${Date.now()}`, { headers: { Accept: 'application/json' }, cache: 'no-store' })
     if (!res.ok) throw new Error('API unavailable')
     const data = await res.json()
     form.value = hydrateForm(data)
