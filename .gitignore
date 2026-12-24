@@ -9,6 +9,7 @@ assets/raw/
 
 # Common sensitive documents anywhere in the repo
 *.pdf
+!docs/*.pdf
 *.docx
 *.xlsx
 *.csv
